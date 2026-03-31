@@ -8,9 +8,9 @@
 
 ```mermaid
 graph TB
-    L1["<b>使用者介面層</b><br/>LINE Messaging API | Next.js 14 + React 19 | shadcn/ui + Tailwind | PWA"]
+    L1["<b>使用者介面層</b><br/>LINE Messaging API | Next.js 15.x + React 19 | shadcn/ui + Tailwind | PWA"]
     L2["<b>API 閘道層</b><br/>FastAPI + Uvicorn | Pydantic v2 | OpenAPI/Swagger | JWT + RBAC"]
-    L3["<b>AI 服務層</b><br/>LangChain 0.3 LCEL | Google Gemini 3 Pro | text-embedding-004 768d | LangSmith"]
+    L3["<b>AI 服務層</b><br/>LangChain 0.3 LCEL | Google Gemini 2.5 Pro | text-embedding-004 768d | LangSmith"]
     L4["<b>業務領域層</b><br/>customer_service | knowledge_base | dispatch V2.0 | accounting V2.0"]
     L5["<b>資料存取層</b><br/>SQLAlchemy 2.0 Async | asyncpg | Alembic Migration | Redis aioredis"]
     L6["<b>基礎設施層</b><br/>PostgreSQL 16 + pgvector 0.7 | Redis 7 | Docker Compose | TLS 1.2+ / AES-256"]
@@ -131,7 +131,7 @@ graph TD
 | :--- | :--- | :--- | :--- |
 | **LINE Bot 接入** | Webhook Handler | 接收 LINE Webhook、驗證簽章、路由事件 | FastAPI, line-bot-sdk-python 3 |
 | **對話管理** | ConversationService | 對話狀態機 (Idle→Collecting→Resolving→Resolved)、多輪上下文、Session 超時 30min | Redis, 狀態機模式 |
-| **問題診斷** | ProblemCardService | 從自然語言提取結構化問題卡 (品牌/型號/症狀/位置)、AI 輔助欄位推斷、缺失欄位追問 | LangChain, Gemini 3 Pro |
+| **問題診斷** | ProblemCardService | 從自然語言提取結構化問題卡 (品牌/型號/症狀/位置)、AI 輔助欄位推斷、缺失欄位追問 | LangChain, Gemini 2.5 Pro |
 | **三層解決引擎** | ResolutionService | L1: pgvector 語意搜尋 (相似度≥0.85) → L2: RAG + Gemini 推理 → L3: 轉人工/建工單 | LangChain LCEL, pgvector HNSW |
 | **知識庫管理** | KnowledgeBaseService | 案例 CRUD、PDF 手冊上傳→分段→Embedding、向量搜尋、增量更新 | PyMuPDF, text-embedding-004 |
 | **SOP 自動生成** | SOPGeneratorService | 監聽成功解決事件→分析對話→AI 草擬 SOP→提交審核佇列 | LangChain, 事件驅動 |
@@ -145,8 +145,8 @@ graph TD
 | **智慧派工** | DispatchService | 技師匹配 (技能×地區×評分×可用時段)、工單生命週期 (Created→Assigned→InProgress→Completed)、推播通知 | 匹配演算法, WebSocket |
 | **報價引擎** | PricingService | 計價規則 (品牌×鎖型×難度)、自動報價生成、客戶確認流程 | 規則引擎模式 |
 | **帳務結算** | AccountingService | 對帳作業、發票/請款單生成、技師佣金計算、統計報表 | PostgreSQL 交易 |
-| **技師工作台** | Technician Web App | 可接案件列表、一鍵接單、進度回報、導航整合、個人帳務 | Next.js 14 + PWA |
-| **增強管理後台** | Enhanced Admin Panel | 派工監控、技師管理、帳務審核、營運儀表板 | Next.js 14 + shadcn/ui |
+| **技師工作台** | Technician Web App | 可接案件列表、一鍵接單、進度回報、導航整合、個人帳務 | Next.js 15.x + PWA |
+| **增強管理後台** | Enhanced Admin Panel | 派工監控、技師管理、帳務審核、營運儀表板 | Next.js 15.x + shadcn/ui |
 
 ### 跨模組共用服務
 

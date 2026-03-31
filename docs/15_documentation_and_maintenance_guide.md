@@ -178,9 +178,9 @@ FastAPI 框架基於程式碼中的 Pydantic Model 與 Router 定義，自動生
 |:---|:---|:---|
 | ADR-001 | 選擇 FastAPI 作為後端框架 | 已接受 |
 | ADR-002 | 資料庫選型（PostgreSQL + pgvector） | 已接受 |
-| ADR-003 | LLM 整合框架（LangChain + Gemini 3 Pro） | 已接受 |
+| ADR-003 | LLM 整合框架（LangChain + Gemini 2.5 Pro） | 已接受 |
 | ADR-004 | LINE Bot 架構（非同步 Webhook 處理） | 已接受 |
-| ADR-005 | 前端框架選型（Next.js 14+ for V2.0） | 已接受 |
+| ADR-005 | 前端框架選型（Next.js 15.x for V2.0） | 已接受 |
 
 ### 1.4 使用者文檔
 
@@ -936,10 +936,10 @@ echo "API Client 已更新至 frontend/src/lib/api-client/"
 | 層級 | 技術 |
 |:---|:---|
 | 後端 | FastAPI (Python 3.11+), SQLAlchemy 2.0, Uvicorn |
-| 前端 | Next.js 14+ (React, TypeScript) — V2.0 |
+| 前端 | Next.js 15.x (React, TypeScript) — V2.0 |
 | 資料庫 | PostgreSQL 16 + pgvector 0.7+ |
 | 快取 | Redis 7+ |
-| AI/LLM | Google Gemini 3 Pro via LangChain 0.3.x |
+| AI/LLM | Google Gemini 2.5 Pro via LangChain 0.3.x |
 | 嵌入模型 | Google text-embedding-004 (768 維向量) |
 | LINE 整合 | line-bot-sdk-python 3+ |
 | 部署 | Docker + Docker Compose |
@@ -1030,7 +1030,7 @@ docker compose exec backend python scripts/seed_database.py
 ### 技術決策 (Decisions)
 - ADR-001: 選擇 FastAPI 作為後端框架
 - ADR-002: 選擇 PostgreSQL + pgvector 作為資料庫
-- ADR-003: 選擇 LangChain + Gemini 3 Pro 作為 LLM 整合框架
+- ADR-003: 選擇 LangChain + Gemini 2.5 Pro 作為 LLM 整合框架
 - ADR-004: LINE Bot 非同步 Webhook 架構
 ```
 

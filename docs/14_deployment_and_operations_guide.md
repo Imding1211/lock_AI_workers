@@ -122,7 +122,7 @@ graph TB
             end
 
             subgraph "Frontend Tier (V2.0)"
-                NEXT["Next.js 14+ App<br/>---<br/>SSR / Static<br/>Port: 3000"]
+                NEXT["Next.js 15.x App<br/>---<br/>SSR / Static<br/>Port: 3000"]
             end
 
             subgraph "Data Tier"
@@ -139,7 +139,7 @@ graph TB
     subgraph "External"
         INTERNET["Internet<br/>(LINE Users / Admins / Technicians)"]
         LINE_SRV["LINE Messaging API"]
-        GOOGLE_AI_SRV["Google AI API<br/>(Gemini 3 Pro + Embeddings)"]
+        GOOGLE_AI_SRV["Google AI API<br/>(Gemini 2.5 Pro + Embeddings)"]
         GOOGLE_MAPS["Google Maps API<br/>(V2.0)"]
     end
 
@@ -1759,7 +1759,7 @@ sudo ufw deny 22/tcp
 | 外部服務 | 安全措施 |
 | :--- | :--- |
 | **LINE Messaging API** | 每次 Webhook 請求驗證 HMAC-SHA256 簽章；拒絕簽章不匹配的請求 |
-| **Google Gemini 3 Pro API** | API Key 透過環境變數注入；設定每日/每月用量上限；Prompt Injection 防護（System Prompt 硬化、輸出過濾） |
+| **Google Gemini 2.5 Pro API** | API Key 透過環境變數注入；設定每日/每月用量上限；Prompt Injection 防護（System Prompt 硬化、輸出過濾） |
 | **Google Maps API (V2.0)** | API Key 限制 HTTP Referrer；設定每日呼叫上限 |
 | **SSL/TLS** | 使用 Let's Encrypt 自動更新 SSL 憑證；強制 HTTPS；僅啟用 TLS 1.2+ |
 
@@ -2218,7 +2218,7 @@ LINE_CHANNEL_ACCESS_TOKEN=your-access-token
 
 # === Google AI ===
 GOOGLE_API_KEY=your-api-key
-GOOGLE_MODEL=gemini-3-pro
+GOOGLE_MODEL=gemini-2.5-pro
 GOOGLE_EMBEDDING_MODEL=text-embedding-004
 
 # === Auth ===

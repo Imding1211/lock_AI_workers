@@ -12,7 +12,7 @@
 
 1. **LINE Bot Webhook Server** — 接收 LINE Messaging API 的 Webhook 事件（文字訊息、圖片、Postback），需要快速回應以避免 LINE 平台的 timeout 重試機制（LINE 要求 Webhook 在 1 秒內回應 HTTP 200）。
 2. **REST API for Admin Panel** — 提供管理後台所需的 CRUD API，包括案件管理、技師管理、知識庫管理、報表查詢等。
-3. **非同步 LLM 呼叫** — 三層 AI 解析引擎（案例庫向量搜尋 -> PDF RAG -> 人工轉接）中，每次 LLM 推論呼叫（Google Gemini 3 Pro）耗時約 2-10 秒，必須以非同步方式處理，避免阻塞其他請求。
+3. **非同步 LLM 呼叫** — 三層 AI 解析引擎（案例庫向量搜尋 -> PDF RAG -> 人工轉接）中，每次 LLM 推論呼叫（Google Gemini 2.5 Pro）耗時約 2-10 秒，必須以非同步方式處理，避免阻塞其他請求。
 4. **技師派工 API** — 類 Uber 派工匹配引擎需要即時推播與狀態更新，對 API 延遲敏感。
 5. **自動化對帳 API** — 標準化報價引擎與對帳系統需要嚴格的資料驗證。
 

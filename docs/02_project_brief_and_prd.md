@@ -341,7 +341,7 @@ V2.0 技師派工與帳務平台 (W18-W31, 共 14 週)
 | 編號 | 依賴項目 | 提供者 | 用途 | 風險等級 |
 | :--- | :--- | :--- | :--- | :--- |
 | D-001 | LINE Messaging API | LINE Corporation | 消費者對話管道、Webhook 接收訊息、發送回覆 | 低 - 成熟穩定的服務 |
-| D-002 | Google Gemini 3 Pro API | Google | 意圖辨識、對話生成、SOP 生成、ProblemCard 擷取 | 中 - 需監控 API 配額與成本 |
+| D-002 | Google Gemini 2.5 Pro API | Google | 意圖辨識、對話生成、SOP 生成、ProblemCard 擷取 | 中 - 需監控 API 配額與成本 |
 | D-003 | Google Embeddings API | Google | 文本向量化 (案例庫、產品手冊 chunks) | 中 - 與 D-002 相同風險 |
 | D-004 | Google Gemini Vision API | Google | 圖片分析 (故障照片辨識) | 中 - 與 D-002 相同風險 |
 | D-005 | Google Maps API | Google | V2.0 地圖視覺化、距離計算 | 低 - 成熟穩定的服務 |
@@ -351,12 +351,12 @@ V2.0 技師派工與帳務平台 (W18-W31, 共 14 週)
 | 編號 | 約束描述 | 原因 |
 | :--- | :--- | :--- |
 | T-001 | LINE Messaging API 作為主要客戶對話管道 | 甲方需求，消費者不需安裝額外 App |
-| T-002 | Google Gemini 3 Pro 作為 LLM | 中文理解能力最佳，Vision 能力成熟 |
+| T-002 | Google Gemini 2.5 Pro 作為 LLM | 中文理解能力最佳，Vision 能力成熟 |
 | T-003 | PostgreSQL 作為主要關聯式資料庫 | 開源、成熟、支援 JSON 欄位 |
-| T-004 | 向量資料庫用於案例/手冊語義搜尋 | 核心功能需求 (pgvector 或 Qdrant 待 ADR 決定) |
+| T-004 | 向量資料庫用於案例/手冊語義搜尋 | 核心功能需求（已決定：PostgreSQL + pgvector，見 ADR-002） |
 | T-005 | Docker 容器化部署 | 環境一致性、可移植性 |
 | T-006 | FastAPI 作為後端框架 | Python 生態系、非同步支援、自動 API 文件 |
-| T-007 | 前端框架待 ADR 決定 (React / Next.js) | Admin Panel 與技師工作台 |
+| T-007 | 前端框架：Next.js 15.x（見 ADR-005） | Admin Panel 與技師工作台 |
 
 ---
 
@@ -367,7 +367,7 @@ V2.0 技師派工與帳務平台 (W18-W31, 共 14 週)
 | 決策 ID | 描述 | 決定結果 | 日期 | 負責人 | ADR 連結 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | D-001 | 主要資料庫選型 | PostgreSQL | 2026-02-17 | Tech Lead | [ADR-001] |
-| D-002 | LLM 選型 | Google Gemini 3 Pro | 2026-02-17 | Tech Lead | [ADR-002] |
+| D-002 | LLM 選型 | Google Gemini 2.5 Pro | 2026-02-17 | Tech Lead | [ADR-002] |
 | D-003 | 消費者端通訊管道 | LINE Messaging API | 2026-02-17 | PM / 甲方 | [ADR-003] |
 | D-004 | 後端框架 | FastAPI (Python) | 2026-02-17 | Tech Lead | [ADR-004] |
 | D-005 | 部署方式 | Docker 容器化 | 2026-02-17 | Tech Lead | [ADR-005] |
@@ -376,9 +376,9 @@ V2.0 技師派工與帳務平台 (W18-W31, 共 14 週)
 
 | 問題 ID | 描述 | 候選方案 | 目標決定日期 | 負責人 |
 | :--- | :--- | :--- | :--- | :--- |
-| Q-001 | 向量資料庫選型 | A: pgvector (PostgreSQL 擴展，部署簡單)<br>B: Qdrant (專用向量 DB，性能更好) | W1 | Tech Lead |
-| Q-002 | Admin Panel / 技師工作台前端框架 | A: React + Vite (輕量、靈活)<br>B: Next.js (SSR、SEO，但本專案可能不需要) | W1 | Tech Lead |
-| Q-003 | LINE Bot SDK 選擇 | A: line-bot-sdk-python (官方 SDK)<br>B: 直接使用 LINE API (更靈活) | W2 | Tech Lead |
+| ~~Q-001~~ | ~~向量資料庫選型~~ | **已決定：PostgreSQL + pgvector**（見 ADR-002） | W1 | Tech Lead |
+| ~~Q-002~~ | ~~Admin Panel / 技師工作台前端框架~~ | **已決定：Next.js 15.x**（見 ADR-005） | W1 | Tech Lead |
+| ~~Q-003~~ | ~~LINE Bot SDK 選擇~~ | **已決定：line-bot-sdk-python v3**（見 ADR-004） | W2 | Tech Lead |
 | Q-004 | 人工轉接的具體實現方式 | A: 轉接至甲方既有的客服 LINE 群組<br>B: 在 Admin Panel 內建客服聊天介面 | W2 | PM / 甲方 |
 | Q-005 | 部署環境 | A: 甲方自有伺服器<br>B: 雲端 (AWS/GCP)<br>C: VPS (Linode/DigitalOcean) | W1 | PM / 甲方 |
 | Q-006 | 技師推播通知技術方案 | A: Web Push API<br>B: LINE Notify<br>C: 兩者並行 | W18 | Tech Lead |

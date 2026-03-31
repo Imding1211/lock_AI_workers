@@ -29,7 +29,7 @@
 
 ## 目的
 
-**目的**: 本檢查清單旨在為「電子鎖智能客服與派工 SaaS 平台 (SmartLock-SaaS)」提供一個統一的框架，用於在專案的關鍵階段（V1.0 AI 客服上線、V2.0 派工帳務上線）進行全面的安全、隱私和生產準備就緒評估。所有檢查項目均依據專案實際的技術棧（FastAPI + PostgreSQL + pgvector + Redis + Google Gemini 3 Pro + LINE Bot SDK）與業務需求（LINE Bot AI 客服、ProblemCard 診斷、三層解決引擎、技師派工、報價帳務）進行具體化填寫。
+**目的**: 本檢查清單旨在為「電子鎖智能客服與派工 SaaS 平台 (SmartLock-SaaS)」提供一個統一的框架，用於在專案的關鍵階段（V1.0 AI 客服上線、V2.0 派工帳務上線）進行全面的安全、隱私和生產準備就緒評估。所有檢查項目均依據專案實際的技術棧（FastAPI + PostgreSQL + pgvector + Redis + Google Gemini 2.5 Pro + LINE Bot SDK）與業務需求（LINE Bot AI 客服、ProblemCard 診斷、三層解決引擎、技師派工、報價帳務）進行具體化填寫。
 
 ---
 
@@ -44,7 +44,7 @@
 *   架構設計文檔: `docs/05_architecture_and_design_document.md`
 *   API 設計規範: `docs/06_api_design_specification.md`
 *   資料庫 Schema: `SQL/Schema.sql`
-*   ADR 文件: `docs/adrs/ADR-001 ~ ADR-008`
+*   ADR 文件: `docs/adrs/ADR-001 ~ ADR-005`
 
 ---
 
@@ -117,7 +117,7 @@
 *   `[x]` **傳輸加密 (Encryption in Transit):**
     - 所有外部通訊強制使用 HTTPS (TLS 1.2+)，Nginx 層設定 `ssl_protocols TLSv1.2 TLSv1.3`，禁用 TLS 1.0/1.1。
     - LINE Webhook 回調由 LINE Platform 以 HTTPS 發送至本系統。
-    - FastAPI 向 Google Gemini 3 Pro API 的呼叫（Chat Completion, Embedding）全程 HTTPS。
+    - FastAPI 向 Google Gemini 2.5 Pro API 的呼叫（Chat Completion, Embedding）全程 HTTPS。
     - FastAPI 向 LINE Messaging API 的回覆/推播呼叫全程 HTTPS。
     - HTTP 請求一律回傳 `301` 導向 HTTPS（Nginx 配置）。
 
@@ -176,7 +176,7 @@
 
 *   `[x]` **第三方共享:**
     - **LINE Corporation**: 透過 LINE Messaging API 發送/接收訊息，LINE 平台保有其平台上的訊息副本（依 LINE 隱私政策）。
-    - **Google (Gemini 3 Pro API)**: 使用者問題描述經 LLM 處理，Google API 依其資料處理條款處理。需確認 Google AI API 的資料保留政策，建議啟用「不將資料用於模型訓練」選項。
+    - **Google (Gemini 2.5 Pro API)**: 使用者問題描述經 LLM 處理，Google API 依其資料處理條款處理。需確認 Google AI API 的資料保留政策，建議啟用「不將資料用於模型訓練」選項。
     - **Google (text-embedding-004)**: 文本經 Embedding API 向量化，同上。
     - 未與其他第三方共享用戶資料。
     - 隱私政策中明確告知消費者資料會經由 LINE 平台與 Google AI 服務處理。
@@ -294,8 +294,7 @@
       ```
 
 *   `[x]` **防止跨站請求偽造 (CSRF):**
-    - Admin Panel 與 Technician Web App 使用 JWT Bearer Token 認證（不使用 Cookie 傳遞），天然防禦 CSRF。
-    - 若 V2.0 Next.js 引入 Cookie-based session，須同時啟用 `SameSite=Strict` 屬性。
+    - Admin Panel 與 Technician Web App 使用 JWT Token 透過 httpOnly Cookie 傳遞，搭配 SameSite=Strict 防禦 CSRF。
     - LINE Webhook 使用 `X-Line-Signature` HMAC-SHA256 簽章驗證，具備等效的請求偽造防護。
 
 ### C.4 API 安全 (API Security)
@@ -393,7 +392,7 @@
       |:---|:---|:---|
       | `DATABASE_URL` | 高 | PostgreSQL 連線字串（含帳密） |
       | `REDIS_URL` | 中 | Redis 連線字串 |
-      | `GOOGLE_API_KEY` | 高 | Google Gemini 3 Pro API 金鑰 |
+      | `GOOGLE_API_KEY` | 高 | Google Gemini 2.5 Pro API 金鑰 |
       | `LINE_CHANNEL_SECRET` | 高 | LINE Webhook 簽章驗證密鑰 |
       | `LINE_CHANNEL_ACCESS_TOKEN` | 高 | LINE Messaging API 存取權杖 |
       | `JWT_SECRET` | 高 | JWT Token 簽名密鑰 |
@@ -494,7 +493,7 @@
 
 *   **主要風險 (Key Risks Identified):**
     *   `風險 1: Prompt Injection 攻擊可能繞過現有防護，導致 AI 產生不當回應或洩露 System Prompt。評級: 高`
-    *   `風險 2: Google Gemini 3 Pro API Key 洩露可能導致 API 被濫用，產生高額費用。評級: 高`
+    *   `風險 2: Google Gemini 2.5 Pro API Key 洩露可能導致 API 被濫用，產生高額費用。評級: 高`
     *   `風險 3: LINE Webhook 未正確驗證簽章可能導致偽造請求注入惡意數據。評級: 高`
     *   `風險 4: V1.0 階段密鑰管理使用 .env 檔案，缺乏集中化管理與自動輪替。評級: 中`
     *   `風險 5: PII 資料（手機、地址）若未在應用層加密，資料庫遭入侵時直接暴露。評級: 中`
@@ -623,7 +622,7 @@
 
     | 外部服務 | 超時設定 | 重試策略 | 降級策略 |
     |:---|:---|:---|:---|
-    | Google Gemini 3 Pro API | 30 秒 | 3 次，指數退避 (1s, 2s, 4s) | 回退至 L1 知識庫搜尋 + L3 轉人工 |
+    | Google Gemini 2.5 Pro API | 30 秒 | 3 次，指數退避 (1s, 2s, 4s) | 回退至 L1 知識庫搜尋 + L3 轉人工 |
     | Google Embedding API | 10 秒 | 3 次，指數退避 | 排入重試佇列，稍後補算 |
     | LINE Messaging API (Reply) | 10 秒 | 2 次 | 記錄失敗日誌，不阻塞主流程 |
     | LINE Messaging API (Push) | 10 秒 | 3 次，指數退避 | 記錄失敗日誌，排入重試佇列 |

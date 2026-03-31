@@ -49,7 +49,7 @@
 **第 1 步：取得管理員帳號並登入**
 
 ```bash
-curl -X POST https://api.smartlock-saas.com/api/v1/auth/login \
+curl -X POST https://api.smartlock.com/api/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{
     "username": "admin@example.com",
@@ -71,7 +71,7 @@ curl -X POST https://api.smartlock-saas.com/api/v1/auth/login \
 **第 2 步：使用 Token 呼叫 API**
 
 ```bash
-curl -X GET https://api.smartlock-saas.com/api/v1/conversations \
+curl -X GET https://api.smartlock.com/api/v1/conversations \
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIs..." \
   -H "Accept: application/json"
 ```
@@ -97,8 +97,8 @@ curl -X GET https://api.smartlock-saas.com/api/v1/conversations \
 
 | 環境 | Base URL |
 |:---|:---|
-| Production | `https://api.smartlock-saas.com/api/v1` |
-| Staging | `https://staging-api.smartlock-saas.com/api/v1` |
+| Production | `https://api.smartlock.com/api/v1` |
+| Staging | `https://staging-api.smartlock.com/api/v1` |
 | Development | `http://localhost:8000/api/v1` |
 
 ### 2.3 請求與回應格式
@@ -161,7 +161,7 @@ LINE Webhook 端點不使用 JWT，改以 LINE Platform 的 `X-Line-Signature` H
 
 技師端 App 使用獨立的 JWT Token 認證流程。
 
-- **取得方式：** `POST /api/v1/technicians/login`
+- **取得方式：** `POST /api/v2/technician/auth/login`
 - **Token 載荷包含：** `technician_id`, `role: "technician"`
 - **有效期：** 同 Admin Panel
 
@@ -213,7 +213,7 @@ LINE Webhook 端點不使用 JWT，改以 LINE Platform 的 `X-Line-Signature` H
 直接使用欄位名作為查詢參數。
 
 ```
-GET /api/v1/problem-cards?status=pending&brand=Yale
+GET /api/v1/problem-cards?status=collecting&brand=Yale
 ```
 
 ### 4.4 冪等性
@@ -388,7 +388,7 @@ def verify_line_signature(body: bytes, signature: str, channel_secret: str) -> b
 **Request：**
 
 ```bash
-curl -X GET "https://api.smartlock-saas.com/api/v1/conversations?status=active&limit=10" \
+curl -X GET "https://api.smartlock.com/api/v1/conversations?status=active&limit=10" \
   -H "Authorization: Bearer {token}"
 ```
 
@@ -426,7 +426,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/conversations?status=active&l
 **Request：**
 
 ```bash
-curl -X GET "https://api.smartlock-saas.com/api/v1/conversations/conv_01HQXK5V8N3M2P4R6T" \
+curl -X GET "https://api.smartlock.com/api/v1/conversations/conv_01HQXK5V8N3M2P4R6T" \
   -H "Authorization: Bearer {token}"
 ```
 
@@ -475,7 +475,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/conversations/conv_01HQXK5V8N
 **Request：**
 
 ```bash
-curl -X GET "https://api.smartlock-saas.com/api/v1/conversations/conv_01HQXK5V8N3M2P4R6T/messages?limit=50" \
+curl -X GET "https://api.smartlock.com/api/v1/conversations/conv_01HQXK5V8N3M2P4R6T/messages?limit=50" \
   -H "Authorization: Bearer {token}"
 ```
 
@@ -527,7 +527,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/conversations/conv_01HQXK5V8N
   "location": "台北市大安區忠孝東路四段100號12樓",
   "door_status": "locked_out",
   "network_status": "offline",
-  "symptoms": ["no_response", "battery_low_indicator"],
+  "symptoms": "鍵盤完全無反應，電池指示燈閃爍紅燈",
   "intent": "unlock_request"
 }
 ```
@@ -543,9 +543,9 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/conversations/conv_01HQXK5V8N
   "location": "台北市大安區忠孝東路四段100號12樓",
   "door_status": "locked_out",
   "network_status": "offline",
-  "symptoms": ["no_response", "battery_low_indicator"],
+  "symptoms": "鍵盤完全無反應，電池指示燈閃爍紅燈",
   "intent": "unlock_request",
-  "status": "open",
+  "status": "collecting",
   "created_at": "2026-02-17T08:35:00Z"
 }
 ```
@@ -565,13 +565,13 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/conversations/conv_01HQXK5V8N
 
 - **授權：** `admin`, `reviewer`
 - **分頁：** 支援
-- **過濾參數：** `status` (`open`, `in_progress`, `resolved`, `escalated`), `brand`, `model`, `intent`, `created_after`, `created_before`
+- **過濾參數：** `status` (`collecting`, `confirmed`, `in_progress`, `resolved`, `escalated`), `brand`, `model`, `intent`, `created_after`, `created_before`
 - **排序：** `sort_by` (`-created_at` 預設)
 
 **Request：**
 
 ```bash
-curl -X GET "https://api.smartlock-saas.com/api/v1/problem-cards?brand=Yale&status=open&limit=20" \
+curl -X GET "https://api.smartlock.com/api/v1/problem-cards?brand=Yale&status=collecting&limit=20" \
   -H "Authorization: Bearer {token}"
 ```
 
@@ -588,9 +588,9 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/problem-cards?brand=Yale&stat
       "location": "台北市大安區忠孝東路四段100號12樓",
       "door_status": "locked_out",
       "network_status": "offline",
-      "symptoms": ["no_response", "battery_low_indicator"],
+      "symptoms": "鍵盤完全無反應，電池指示燈閃爍紅燈",
       "intent": "unlock_request",
-      "status": "open",
+      "status": "collecting",
       "created_at": "2026-02-17T08:35:00Z"
     }
   ],
@@ -613,7 +613,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/problem-cards?brand=Yale&stat
 **Request：**
 
 ```bash
-curl -X GET "https://api.smartlock-saas.com/api/v1/problem-cards/pc_01HQXK6A9B7C3D5E8F" \
+curl -X GET "https://api.smartlock.com/api/v1/problem-cards/pc_01HQXK6A9B7C3D5E8F" \
   -H "Authorization: Bearer {token}"
 ```
 
@@ -628,9 +628,9 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/problem-cards/pc_01HQXK6A9B7C
   "location": "台北市大安區忠孝東路四段100號12樓",
   "door_status": "locked_out",
   "network_status": "offline",
-  "symptoms": ["no_response", "battery_low_indicator"],
+  "symptoms": "鍵盤完全無反應，電池指示燈閃爍紅燈",
   "intent": "unlock_request",
-  "status": "open",
+  "status": "collecting",
   "created_at": "2026-02-17T08:35:00Z"
 }
 ```
@@ -653,7 +653,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/problem-cards/pc_01HQXK6A9B7C
 
 ```json
 {
-  "symptoms": ["no_response", "battery_low_indicator", "keypad_unresponsive"],
+  "symptoms": "鍵盤完全無反應，電池指示燈閃爍紅燈，按鍵無回饋",
   "status": "in_progress"
 }
 ```
@@ -669,7 +669,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/problem-cards/pc_01HQXK6A9B7C
   "location": "台北市大安區忠孝東路四段100號12樓",
   "door_status": "locked_out",
   "network_status": "offline",
-  "symptoms": ["no_response", "battery_low_indicator", "keypad_unresponsive"],
+  "symptoms": "鍵盤完全無反應，電池指示燈閃爍紅燈，按鍵無回饋",
   "intent": "unlock_request",
   "status": "in_progress",
   "created_at": "2026-02-17T08:35:00Z"
@@ -688,7 +688,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/problem-cards/pc_01HQXK6A9B7C
 **Request：**
 
 ```bash
-curl -X GET "https://api.smartlock-saas.com/api/v1/problem-cards/pc_01HQXK6A9B7C3D5E8F/export?format=json" \
+curl -X GET "https://api.smartlock.com/api/v1/problem-cards/pc_01HQXK6A9B7C3D5E8F/export?format=json" \
   -H "Authorization: Bearer {token}"
 ```
 
@@ -703,7 +703,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/problem-cards/pc_01HQXK6A9B7C
     "location": "台北市大安區忠孝東路四段100號12樓",
     "door_status": "locked_out",
     "network_status": "offline",
-    "symptoms": ["no_response", "battery_low_indicator", "keypad_unresponsive"],
+    "symptoms": "鍵盤完全無反應，電池指示燈閃爍紅燈，按鍵無回饋",
     "intent": "unlock_request"
   },
   "conversation_summary": "用戶反映 Yale YDM4109 電子鎖無法開啟，鍵盤無反應，疑似電池耗盡。",
@@ -766,7 +766,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/problem-cards/pc_01HQXK6A9B7C
 **Request：**
 
 ```bash
-curl -X GET "https://api.smartlock-saas.com/api/v1/knowledge-base/cases?brand=Yale&verified=true&limit=10" \
+curl -X GET "https://api.smartlock.com/api/v1/knowledge-base/cases?brand=Yale&verified=true&limit=10" \
   -H "Authorization: Bearer {token}"
 ```
 
@@ -873,7 +873,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/knowledge-base/cases?brand=Ya
   "query": "電子鎖鍵盤沒有反應，按了都沒有燈",
   "brand": "Yale",
   "limit": 5,
-  "similarity_threshold": 0.75
+  "similarity_threshold": 0.85
 }
 ```
 
@@ -920,7 +920,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/knowledge-base/cases?brand=Ya
 **Request：**
 
 ```bash
-curl -X POST "https://api.smartlock-saas.com/api/v1/knowledge-base/manuals/upload" \
+curl -X POST "https://api.smartlock.com/api/v1/knowledge-base/manuals/upload" \
   -H "Authorization: Bearer {token}" \
   -F "file=@Yale_YDM4109_Manual.pdf" \
   -F "brand=Yale" \
@@ -1085,7 +1085,7 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/knowledge-base/manuals/uploa
 
 ---
 
-#### `PATCH /api/v1/sop-drafts/{id}/review`
+#### `POST /api/v1/sop-drafts/{id}/review`
 
 審核 SOP 草稿（核准或退回）。
 
@@ -1159,18 +1159,14 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/knowledge-base/manuals/uploa
 
 ### 7.7 Resolution Engine
 
-#### `POST /api/v1/resolve`
+#### `POST /api/v1/problem-cards/{id}/resolve`
 
 觸發三層解決方案引擎（FAQ -> 知識庫 RAG -> LLM 生成）。此為內部 API，由 LINE Webhook 處理流程自動呼叫，也可手動觸發。
 
 - **授權：** `admin`
+- **路徑參數：** `id` — ProblemCard UUID
 
-**Request Body：**
-
-```json
-{
-  "problem_card_id": "pc_01HQXK6A9B7C3D5E8F"
-}
+**Request Body：** 無（問題卡 ID 由路徑參數提供）
 ```
 
 **Success Response（200 OK）：**
@@ -1324,7 +1320,7 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/knowledge-base/manuals/uploa
 **Request：**
 
 ```bash
-curl -X GET "https://api.smartlock-saas.com/api/v1/dashboard/stats?period=30d" \
+curl -X GET "https://api.smartlock.com/api/v1/dashboard/stats?period=30d" \
   -H "Authorization: Bearer {token}"
 ```
 
@@ -1385,20 +1381,20 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/dashboard/stats?period=30d" \
 ```json
 {
   "rag": {
-    "similarity_threshold": 0.75,
+    "similarity_threshold": 0.85,
     "max_results": 5,
     "chunk_size": 512,
     "chunk_overlap": 50
   },
   "llm": {
-    "model": "gemini-3-pro",
+    "model": "gemini-2.5-pro",
     "temperature": 0.3,
     "max_tokens": 1024,
     "system_prompt_version": "v2.1"
   },
   "resolution": {
     "faq_confidence_threshold": 0.95,
-    "rag_confidence_threshold": 0.75,
+    "rag_confidence_threshold": 0.85,
     "auto_escalation_enabled": true
   },
   "line_bot": {
@@ -1443,7 +1439,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/dashboard/stats?period=30d" \
 
 ### 8.1 Technicians
 
-#### `POST /api/v1/technicians/register`
+#### `POST /api/v2/technician/auth/register`
 
 技師註冊。
 
@@ -1481,7 +1477,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/dashboard/stats?period=30d" \
 
 ---
 
-#### `POST /api/v1/technicians/login`
+#### `POST /api/v2/technician/auth/login`
 
 技師登入，取得 JWT Token。
 
@@ -1515,7 +1511,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/dashboard/stats?period=30d" \
 
 ---
 
-#### `GET /api/v1/technicians/me`
+#### `GET /api/v2/technician/me`
 
 取得目前登入技師的個人資料。
 
@@ -1540,7 +1536,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/dashboard/stats?period=30d" \
 
 ---
 
-#### `PATCH /api/v1/technicians/me`
+#### `PATCH /api/v2/technician/me`
 
 技師更新自己的資料（能力、服務區域、聯絡方式）。
 
@@ -1561,13 +1557,13 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/dashboard/stats?period=30d" \
 
 ### 8.2 Work Orders
 
-#### `GET /api/v1/work-orders`
+#### `GET /api/v2/admin/work-orders`
 
 取得工單列表。技師僅可看到符合自身能力與區域的可接單工單及自身工單；管理員可看到全部。
 
 - **授權：** `admin`, `technician`
 - **分頁：** 支援
-- **過濾參數：** `status` (`pending`, `assigned`, `accepted`, `in_progress`, `completed`, `confirmed`, `cancelled`), `technician_id`, `brand`, `created_after`, `created_before`
+- **過濾參數：** `status` (`created`, `assigned`, `accepted`, `in_progress`, `completed`, `closed`, `cancelled`), `technician_id`, `brand`, `created_after`, `created_before`
 - **排序：** `sort_by` (`-created_at` 預設)
 
 **Success Response（200 OK）：**
@@ -1579,7 +1575,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/dashboard/stats?period=30d" \
       "id": "wo_01HQXS9G0H1I2J3K4L",
       "problem_card_id": "pc_01HQXK6A9B7C3D5E8F",
       "technician_id": null,
-      "status": "pending",
+      "status": "created",
       "brand": "Yale",
       "model": "YDM4109",
       "location": "台北市大安區忠孝東路四段100號12樓",
@@ -1598,7 +1594,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/dashboard/stats?period=30d" \
 
 ---
 
-#### `GET /api/v1/work-orders/{id}`
+#### `GET /api/v2/admin/work-orders/{id}`
 
 取得單一工單詳情。
 
@@ -1615,7 +1611,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/dashboard/stats?period=30d" \
     "model": "YDM4109",
     "location": "台北市大安區忠孝東路四段100號12樓",
     "door_status": "locked_out",
-    "symptoms": ["no_response", "battery_low_indicator"]
+    "symptoms": "鍵盤完全無反應，電池指示燈閃爍紅燈"
   },
   "technician_id": "tech_01HQXR8F9G0H1I2J3K",
   "technician_name": "王大明",
@@ -1636,7 +1632,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/dashboard/stats?period=30d" \
 
 ---
 
-#### `POST /api/v1/work-orders/{id}/accept`
+#### `POST /api/v2/technician/work-orders/{id}/accept`
 
 技師接受工單。
 
@@ -1672,7 +1668,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/dashboard/stats?period=30d" \
 
 ---
 
-#### `POST /api/v1/work-orders/{id}/complete`
+#### `POST /api/v2/technician/work-orders/{id}/complete`
 
 技師回報工單完成（含照片、材料清單）。
 
@@ -1682,7 +1678,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/dashboard/stats?period=30d" \
 **Request：**
 
 ```bash
-curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2J3K4L/complete" \
+curl -X POST "https://api.smartlock.com/api/v2/technician/work-orders/wo_01HQXS9G0H1I2J3K4L/complete" \
   -H "Authorization: Bearer {token}" \
   -F "summary=已更換電池，鍵盤功能恢復正常" \
   -F "materials_used=[{\"name\":\"AA鹼性電池\",\"quantity\":4,\"unit_price\":15}]" \
@@ -1702,8 +1698,8 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2
       {"name": "AA鹼性電池", "quantity": 4, "unit_price": 15}
     ],
     "photo_urls": [
-      "https://storage.smartlock-saas.com/wo/wo_01HQXS9G0H1I2J3K4L/before.jpg",
-      "https://storage.smartlock-saas.com/wo/wo_01HQXS9G0H1I2J3K4L/after.jpg"
+      "https://storage.smartlock.com/wo/wo_01HQXS9G0H1I2J3K4L/before.jpg",
+      "https://storage.smartlock.com/wo/wo_01HQXS9G0H1I2J3K4L/after.jpg"
     ],
     "completed_at": "2026-02-17T15:30:00Z"
   },
@@ -1719,9 +1715,9 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2
 
 ---
 
-#### `POST /api/v1/work-orders/{id}/confirm`
+#### `POST /api/v2/admin/work-orders/{id}/close`
 
-客戶或管理員確認工單完成。
+客戶或管理員確認工單完成（結案）。
 
 - **授權：** `admin`
 
@@ -1739,10 +1735,10 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2
 ```json
 {
   "id": "wo_01HQXS9G0H1I2J3K4L",
-  "status": "confirmed",
+  "status": "closed",
   "rating": 5,
   "feedback": "師傅很專業，快速解決問題。",
-  "confirmed_at": "2026-02-17T16:00:00Z",
+  "closed_at": "2026-02-17T16:00:00Z",
   "updated_at": "2026-02-17T16:00:00Z"
 }
 ```
@@ -1751,7 +1747,7 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2
 
 ### 8.3 Dispatch Engine
 
-#### `POST /api/v1/dispatch/auto-match`
+#### `POST /api/v2/admin/dispatch/auto-match`
 
 根據問題卡自動媒合最佳技師。考量因素：能力匹配、服務區域、評分、當前工作量。
 
@@ -1806,7 +1802,7 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2
 
 ---
 
-#### `POST /api/v1/dispatch/assign`
+#### `POST /api/v2/admin/dispatch/assign`
 
 手動指派技師（管理員操作）。會自動建立工單。
 
@@ -1839,7 +1835,7 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2
 
 ### 8.4 Pricing
 
-#### `POST /api/v1/pricing/calculate`
+#### `POST /api/v2/admin/pricing/calculate`
 
 根據問題卡資訊計算預估價格。
 
@@ -1852,7 +1848,7 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2
   "brand": "Yale",
   "model": "YDM4109",
   "lock_type": "digital_deadbolt",
-  "difficulty": "simple",
+  "difficulty": "easy",
   "is_emergency": false,
   "is_night_service": true,
   "additional_items": ["battery_replacement"]
@@ -1878,7 +1874,7 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2
 
 ---
 
-#### `GET /api/v1/pricing/rules`
+#### `GET /api/v2/admin/pricing/rules`
 
 取得計價規則列表。
 
@@ -1895,7 +1891,7 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2
       "id": "rule_01HQXU1I2J3K4L5M6N",
       "brand": "Yale",
       "lock_type": "digital_deadbolt",
-      "difficulty": "simple",
+      "difficulty": "easy",
       "base_price": 800,
       "surcharges": [
         {"name": "night_service", "condition": "18:00-08:00", "amount": 300},
@@ -1916,7 +1912,7 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2
 
 ---
 
-#### `POST /api/v1/pricing/rules`
+#### `POST /api/v2/admin/pricing/rules`
 
 建立新計價規則。
 
@@ -1928,7 +1924,7 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2
 {
   "brand": "Samsung",
   "lock_type": "digital_deadbolt",
-  "difficulty": "moderate",
+  "difficulty": "medium",
   "base_price": 1200,
   "surcharges": [
     {"name": "night_service", "condition": "18:00-08:00", "amount": 400},
@@ -1941,7 +1937,7 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2
 
 ---
 
-#### `PUT /api/v1/pricing/rules/{id}`
+#### `PUT /api/v2/admin/pricing/rules/{id}`
 
 更新計價規則。
 
@@ -1961,7 +1957,7 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2
 
 ### 8.5 Accounting
 
-#### `GET /api/v1/accounting/reconciliations`
+#### `GET /api/v2/admin/accounting/reconciliations`
 
 取得對帳記錄列表。
 
@@ -1998,7 +1994,7 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2
 
 ---
 
-#### `POST /api/v1/accounting/reconciliations/{id}/approve`
+#### `POST /api/v2/admin/accounting/reconciliations/{id}/approve`
 
 核准對帳記錄，觸發結算流程。
 
@@ -2026,7 +2022,7 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2
 
 ---
 
-#### `GET /api/v1/accounting/settlements`
+#### `GET /api/v2/admin/accounting/settlements`
 
 取得結算記錄列表。
 
@@ -2061,7 +2057,7 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2
 
 ---
 
-#### `GET /api/v1/accounting/vouchers`
+#### `GET /api/v2/admin/accounting/vouchers`
 
 取得憑證列表。
 
@@ -2093,7 +2089,7 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2
 
 ---
 
-#### `GET /api/v1/accounting/vouchers/{id}/export`
+#### `GET /api/v2/admin/accounting/vouchers/{id}/export`
 
 匯出單一憑證為 PDF。
 
@@ -2103,7 +2099,7 @@ curl -X POST "https://api.smartlock-saas.com/api/v1/work-orders/wo_01HQXS9G0H1I2
 **Request：**
 
 ```bash
-curl -X GET "https://api.smartlock-saas.com/api/v1/accounting/vouchers/voucher_01HQXX4L5M6N7O8P9Q/export" \
+curl -X GET "https://api.smartlock.com/api/v2/admin/accounting/vouchers/voucher_01HQXX4L5M6N7O8P9Q/export" \
   -H "Authorization: Bearer {token}" \
   -o voucher.pdf
 ```
@@ -2119,7 +2115,7 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/accounting/vouchers/voucher_0
 
 ### 8.6 Notifications
 
-#### `POST /api/v1/notifications/push`
+#### `POST /api/v2/admin/notifications/push`
 
 推播通知給技師（新工單、工單更新等）。
 
@@ -2205,9 +2201,9 @@ curl -X GET "https://api.smartlock-saas.com/api/v1/accounting/vouchers/voucher_0
   "location": "string",
   "door_status": "string (locked_out | partially_functional | normal)",
   "network_status": "string (online | offline | unknown)",
-  "symptoms": ["string"],
+  "symptoms": "string",
   "intent": "string (unlock_request | repair_request | installation | inquiry)",
-  "status": "string (open | in_progress | resolved | escalated)",
+  "status": "string (collecting | confirmed | in_progress | resolved | escalated)",
   "created_at": "string (ISO 8601)"
 }
 ```
@@ -2286,7 +2282,7 @@ AI 自動產生的 SOP 草稿。
   "problem_card": "ProblemCard (expanded)",
   "technician_id": "string | null (tech_...)",
   "technician_name": "string | null",
-  "status": "string (pending | assigned | accepted | in_progress | completed | confirmed | cancelled)",
+  "status": "string (created | assigned | accepted | in_progress | completed | closed | cancelled)",
   "price": {
     "base_price": "number",
     "surcharges": [
@@ -2313,7 +2309,7 @@ AI 自動產生的 SOP 草稿。
   },
   "rating": "integer | null (1-5)",
   "feedback": "string | null",
-  "confirmed_at": "string | null (ISO 8601)",
+  "closed_at": "string | null (ISO 8601)",
   "created_at": "string (ISO 8601)",
   "updated_at": "string (ISO 8601)"
 }
@@ -2322,7 +2318,7 @@ AI 自動產生的 SOP 草稿。
 **工單狀態流轉：**
 
 ```
-pending -> assigned -> accepted -> in_progress -> completed -> confirmed
+created -> assigned -> accepted -> in_progress -> completed -> closed
    |          |           |             |              |
    +--------- +--------- +------------ +------------- +----> cancelled
 ```
@@ -2355,7 +2351,7 @@ pending -> assigned -> accepted -> in_progress -> completed -> confirmed
   "id": "string (rule_...)",
   "brand": "string",
   "lock_type": "string (digital_deadbolt | smart_lock | padlock | other)",
-  "difficulty": "string (simple | moderate | complex)",
+  "difficulty": "string (easy | medium | hard)",
   "base_price": "number (TWD)",
   "surcharges": [
     {
@@ -2466,7 +2462,7 @@ pending -> assigned -> accepted -> in_progress -> completed -> confirmed
 
 ```bash
 # Login
-TOKEN=$(curl -s -X POST "https://api.smartlock-saas.com/api/v1/auth/login" \
+TOKEN=$(curl -s -X POST "https://api.smartlock.com/api/v1/auth/login" \
   -H "Content-Type: application/json" \
   -d '{"username": "admin@example.com", "password": "your_password"}' \
   | jq -r '.access_token')
@@ -2477,7 +2473,7 @@ echo "Token: $TOKEN"
 #### 查看對話列表
 
 ```bash
-curl -s -X GET "https://api.smartlock-saas.com/api/v1/conversations?status=active&limit=5" \
+curl -s -X GET "https://api.smartlock.com/api/v1/conversations?status=active&limit=5" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Accept: application/json" | jq .
 ```
@@ -2485,7 +2481,7 @@ curl -s -X GET "https://api.smartlock-saas.com/api/v1/conversations?status=activ
 #### 建立問題卡
 
 ```bash
-curl -s -X POST "https://api.smartlock-saas.com/api/v1/problem-cards" \
+curl -s -X POST "https://api.smartlock.com/api/v1/problem-cards" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -2495,7 +2491,7 @@ curl -s -X POST "https://api.smartlock-saas.com/api/v1/problem-cards" \
     "location": "台北市大安區忠孝東路四段100號12樓",
     "door_status": "locked_out",
     "network_status": "offline",
-    "symptoms": ["no_response", "battery_low_indicator"],
+    "symptoms": "鍵盤完全無反應，電池指示燈閃爍紅燈",
     "intent": "unlock_request"
   }' | jq .
 ```
@@ -2503,30 +2499,29 @@ curl -s -X POST "https://api.smartlock-saas.com/api/v1/problem-cards" \
 #### 知識庫語意搜尋
 
 ```bash
-curl -s -X POST "https://api.smartlock-saas.com/api/v1/knowledge-base/cases/search" \
+curl -s -X POST "https://api.smartlock.com/api/v1/knowledge-base/cases/search" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "query": "電子鎖鍵盤沒有反應",
     "brand": "Yale",
     "limit": 3,
-    "similarity_threshold": 0.75
+    "similarity_threshold": 0.85
   }' | jq .
 ```
 
 #### 觸發解決方案引擎
 
 ```bash
-curl -s -X POST "https://api.smartlock-saas.com/api/v1/resolve" \
+curl -s -X POST "https://api.smartlock.com/api/v1/problem-cards/pc_01HQXK6A9B7C3D5E8F/resolve" \
   -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"problem_card_id": "pc_01HQXK6A9B7C3D5E8F"}' | jq .
+  -H "Content-Type: application/json" | jq .
 ```
 
 #### 上傳產品手冊
 
 ```bash
-curl -s -X POST "https://api.smartlock-saas.com/api/v1/knowledge-base/manuals/upload" \
+curl -s -X POST "https://api.smartlock.com/api/v1/knowledge-base/manuals/upload" \
   -H "Authorization: Bearer $TOKEN" \
   -F "file=@Yale_YDM4109_Manual.pdf" \
   -F "brand=Yale" \
@@ -2537,7 +2532,7 @@ curl -s -X POST "https://api.smartlock-saas.com/api/v1/knowledge-base/manuals/up
 #### V2.0：自動媒合技師
 
 ```bash
-curl -s -X POST "https://api.smartlock-saas.com/api/v1/dispatch/auto-match" \
+curl -s -X POST "https://api.smartlock.com/api/v2/admin/dispatch/auto-match" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -2550,14 +2545,14 @@ curl -s -X POST "https://api.smartlock-saas.com/api/v1/dispatch/auto-match" \
 #### V2.0：計算報價
 
 ```bash
-curl -s -X POST "https://api.smartlock-saas.com/api/v1/pricing/calculate" \
+curl -s -X POST "https://api.smartlock.com/api/v2/admin/pricing/calculate" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "brand": "Yale",
     "model": "YDM4109",
     "lock_type": "digital_deadbolt",
-    "difficulty": "simple",
+    "difficulty": "easy",
     "is_emergency": false,
     "is_night_service": true,
     "additional_items": ["battery_replacement"]

@@ -35,7 +35,7 @@
 1.  **從「為何」到「什麼」，再到「如何」**:
     *   **為何 (Why)**: 革新電子鎖售後服務，將資深技師的專家知識系統化、可傳承，消除從報修到結案的所有人工瓶頸。
     *   **什麼 (What)**: V1.0 AI 智能客服系統（LINE Bot + ProblemCard + 三層解決引擎 + 自進化知識庫），V2.0 技師派工與帳務平台（智慧媒合派工 + 計價引擎 + 帳務系統）。
-    *   **如何 (How)**: FastAPI + PostgreSQL/pgvector + LangChain/Gemini 3 Pro + LINE Bot SDK，以 Clean Architecture + DDD 分層實現。
+    *   **如何 (How)**: FastAPI + PostgreSQL/pgvector + LangChain/Gemini 2.5 Pro + LINE Bot SDK，以 Clean Architecture + DDD 分層實現。
 
 2.  **品質內建 (Quality Built-in)**: 我們不將測試視為事後檢查，而是將其融入開發的每一步。BDD 情境定義允收標準、模組規格定義函式契約、TDD 確保每一行程式碼都被測試覆蓋，從根本上減少錯誤。
 
@@ -77,9 +77,9 @@
         *   **[架構決策記錄 (ADR)](./adrs/)**: 5 份已決策 ADR
             - ADR-001: 後端框架選型 → FastAPI
             - ADR-002: 資料庫選型 → PostgreSQL 16 + pgvector 0.7
-            - ADR-003: LLM 整合框架 → LangChain 0.3 + Google Gemini 3 Pro
+            - ADR-003: LLM 整合框架 → LangChain 0.3 + Google Gemini 2.5 Pro
             - ADR-004: LINE Bot 架構 → line-bot-sdk-python 3 + Webhook
-            - ADR-005: 前端框架選型 (V2.0) → Next.js 14 + shadcn/ui
+            - ADR-005: 前端框架選型 (V2.0) → Next.js 15.x + shadcn/ui
         *   **[API 設計規格](./06_api_design_specification.md)** `已批准 (Approved)`: RESTful API 全端點規範，涵蓋 V1.0（認證、Webhook、對話、ProblemCard、案例庫、手冊管理、SOP 管理、儀表板）及 V2.0（派工、技師、報價、帳務）端點，含完整的 Request/Response Schema 定義。
 
 4.  **[資料庫 Schema](../sql/Schema.sql)** `已定義 (Defined)`
@@ -137,7 +137,7 @@
 以下文件不屬於特定階段，但在整個開發生命週期中提供持續支援：
 
 *   **[專案結構指南](./08_project_structure_guide.md)** `活躍 (Active)`: 標準化的 Clean Architecture 目錄結構規範（按領域/功能組織，非按技術類型），確保 V1.0 → V2.0 平滑過渡。
-*   **[前端架構規範](./12_frontend_architecture_specification.md)** `草稿 (Draft)`: V2.0 Next.js 14 + shadcn/ui 前端開發規範。
+*   **[前端架構規範](./12_frontend_architecture_specification.md)** `草稿 (Draft)`: V2.0 Next.js 15.x + shadcn/ui 前端開發規範。
 *   **[前端信息架構](./17_frontend_information_architecture.md)** `草稿 (Draft)`: 前端頁面導航、用戶流程、信息層級設計。
 *   **[文檔與維護指南](./15_documentation_and_maintenance_guide.md)** `草稿 (Draft)`: 文檔標準與維護流程定義。
 *   **[系統架構總覽](./executive_architecture_overview.md)** `已完成 (Completed)`: 高階系統分層堆疊圖與資料流總覽，適用於利害關係人簡報。

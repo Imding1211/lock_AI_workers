@@ -453,7 +453,7 @@ classDiagram
         ACCEPTED
         IN_PROGRESS
         COMPLETED
-        CONFIRMED
+        CLOSED
         CANCELLED
     }
 
@@ -482,7 +482,7 @@ classDiagram
     class Priority {
         <<Enum>>
         LOW
-        NORMAL
+        MEDIUM
         HIGH
         URGENT
     }
@@ -876,7 +876,7 @@ classDiagram
 此圖呈現 Clean Architecture 的依賴反轉 (Dependency Inversion) 結構：
 
 - **Application Layer** 定義了 7 個 Protocol 接口（`ConversationRepository`、`CaseRepository`、`VectorSearchService`、`ILLMGateway`、`ILineMessenger`、`ISessionStore` 等），Use Case 僅依賴這些抽象。
-- **Infrastructure Layer** 提供具體實作：`PgConversationRepository`（SQLAlchemy Async）、`PgVectorSearchService`（pgvector HNSW）、`LangChainLLMGateway`（LangChain + Gemini 3 Pro）、`LineBotMessenger`（line-bot-sdk-python）、`RedisSessionStore`（redis.asyncio）。
+- **Infrastructure Layer** 提供具體實作：`PgConversationRepository`（SQLAlchemy Async）、`PgVectorSearchService`（pgvector HNSW）、`LangChainLLMGateway`（LangChain + Gemini 2.5 Pro）、`LineBotMessenger`（line-bot-sdk-python）、`RedisSessionStore`（redis.asyncio）。
 - 所有依賴方向皆由外層指向內層，符合 Clean Architecture 的核心規則。Use Case 透過 FastAPI 的 `Depends()` 機制注入具體實作。
 
 ---
@@ -923,7 +923,7 @@ classDiagram
 | `PgConversationRepository` | Conversation 的 PostgreSQL 持久化：含 JSONB context 欄位的讀寫、cursor-based 分頁 | `ConversationRepository` | SQLAlchemy 2.0 Async, asyncpg |
 | `PgCaseRepository` | CaseEntry 的持久化與 pgvector cosine similarity 搜尋 | `CaseRepository` | SQLAlchemy 2.0, pgvector |
 | `PgVectorSearchService` | 統一向量搜尋服務：封裝 pgvector HNSW 索引查詢，支援 case_entries 與 manual_chunks 表 | `VectorSearchService` | pgvector, SQLAlchemy |
-| `LangChainLLMGateway` | Google Gemini 3 Pro 的 LangChain 封裝：chat completion、embedding (768-dim)、structured output、vision | `ILLMGateway` | LangChain 0.3.x, langchain-google-genai |
+| `LangChainLLMGateway` | Google Gemini 2.5 Pro 的 LangChain 封裝：chat completion、embedding (768-dim)、structured output、vision | `ILLMGateway` | LangChain 0.3.x, langchain-google-genai |
 | `LineBotMessenger` | LINE Messaging API 封裝：文字/Flex Message/Quick Reply 發送、用戶 Profile 查詢 | `ILineMessenger` | line-bot-sdk-python 3+ |
 | `RedisSessionStore` | Redis 對話 Session 管理：TTL 30 分鐘自動過期、ProblemCard 暫存狀態讀寫 | `ISessionStore` | redis.asyncio |
 
@@ -936,7 +936,7 @@ classDiagram
 #### 策略模式 — 三層解決引擎
 
 - **`CaseLibraryStrategy` implements `ResolutionStrategy`:** L1 實作——對 `case_entries` 表執行 pgvector cosine similarity 搜尋，閾值 >= 0.85 視為命中，取 Top-3 結果。
-- **`RAGStrategy` implements `ResolutionStrategy`:** L2 實作——檢索 `manual_chunks` 表相關段落，組合上下文後調用 Gemini 3 Pro 生成答案。
+- **`RAGStrategy` implements `ResolutionStrategy`:** L2 實作——檢索 `manual_chunks` 表相關段落，組合上下文後調用 Gemini 2.5 Pro 生成答案。
 - **`HumanHandoffStrategy` implements `ResolutionStrategy`:** L3 實作——AI 無法解決時，收集客戶進階資訊（電話、地址），建立支援工單或派工單。
 
 這是策略模式和依賴反轉的經典應用。`ResolveQueryUseCase` 不直接依賴具體策略類別，而是依賴抽象的 `ResolutionStrategy` Protocol，依序嘗試三層策略直到找到解答。
@@ -1104,7 +1104,7 @@ classDiagram
 
 ### 7.4 `ILLMGateway`
 
-*   **目的:** 定義 LLM（Google Gemini 3 Pro）相關操作的抽象接口，隔離 LangChain 框架依賴。
+*   **目的:** 定義 LLM（Google Gemini 2.5 Pro）相關操作的抽象接口，隔離 LangChain 框架依賴。
 *   **所屬模組:** `backend/src/smart_lock/application/resolution/interfaces.py` 或 `shared/interfaces.py`
 *   **方法 (Methods):**
     *   `async chat_completion(messages: list[dict], system_prompt: str) -> str`
@@ -1120,7 +1120,7 @@ classDiagram
         *   **前置條件:** `schema` 為 Pydantic BaseModel 子類別。
         *   **後置條件:** 返回符合 schema 的字典。
     *   `async vision_analysis(image_url: str, prompt: str) -> str`
-        *   **描述:** 使用 Gemini 3 Pro Vision 分析用戶上傳的圖片（電子鎖故障照片、錯誤代碼截圖）。
+        *   **描述:** 使用 Gemini 2.5 Pro Vision 分析用戶上傳的圖片（電子鎖故障照片、錯誤代碼截圖）。
         *   **前置條件:** `image_url` 為可存取的圖片 URL。
         *   **後置條件:** 返回 Vision 分析結果文本。
 
@@ -1167,7 +1167,7 @@ classDiagram
 | Repository 實作 | Python | SQLAlchemy 2.0 Async, asyncpg | SQLAlchemy 2.0+, asyncpg | 資料存取層 | ORM + async session 支援 pgvector 向量型別；同一 transaction 內保證 Entity + Embedding 一致性 | Tortoise ORM, psycopg3 | 成熟 | [ADR-002](../docs/adrs/adr-002-database-selection.md) |
 | 向量搜尋 | SQL | pgvector (PostgreSQL extension) | pgvector 0.7+, PostgreSQL 16 | L1/L2 向量搜尋 | 單一資料庫方案，向量與關聯式資料可 JOIN 查詢；HNSW 索引在 10 萬級資料量下查詢延遲 < 10ms | Pinecone, Milvus | 成熟，資料量 < 50 萬筆安全 | [ADR-002](../docs/adrs/adr-002-database-selection.md) |
 | LLM 整合 | Python | LangChain 0.3.x, langchain-google-genai | LangChain >= 0.3, < 0.4 | AI Pipeline | LCEL 宣告式 pipeline 編排；Structured Output 直接解析為 Pydantic model；LangSmith 追蹤 | LlamaIndex, 自行實作 | 活躍但 API 變動頻繁 | [ADR-003](../docs/adrs/adr-003-llm-integration-framework.md) |
-| LLM 模型 | - | Google Gemini 3 Pro | via langchain-google-genai | 意圖識別、對話生成、SOP 生成、Vision | 多模態支援（文字 + 圖片），Structured Output 品質高 | Claude, GPT-4o | 成熟 | [ADR-003](../docs/adrs/adr-003-llm-integration-framework.md) |
+| LLM 模型 | - | Google Gemini 2.5 Pro | via langchain-google-genai | 意圖識別、對話生成、SOP 生成、Vision | 多模態支援（文字 + 圖片），Structured Output 品質高 | Claude, GPT-4o | 成熟 | [ADR-003](../docs/adrs/adr-003-llm-integration-framework.md) |
 | Embedding 模型 | - | Google text-embedding-004 | 768 維 | 文本向量化 | 768 維平衡效能與精度；搭配 pgvector HNSW (m=16, ef_construction=64) | OpenAI ada-002 (1536-dim) | 成熟 | [ADR-002](../docs/adrs/adr-002-database-selection.md) |
 | LINE 整合 | Python | line-bot-sdk-python | 3+ | LINE Bot Webhook、訊息發送 | 官方 SDK，支援 Flex Message、Quick Reply、Webhook 簽章驗證 | 自行封裝 HTTP Client | 成熟，官方維護 | [ADR-004](../docs/adrs/adr-004-line-bot-architecture.md) |
 | Session 管理 | Python | redis.asyncio | Redis 7+ | 對話 Session 快取 | 讀取延遲 < 1ms，TTL 自動過期（30 分鐘），搭配 FastAPI async 架構 | 僅 PostgreSQL | 成熟 | [ADR-004](../docs/adrs/adr-004-line-bot-architecture.md) |
@@ -1180,7 +1180,7 @@ classDiagram
 | :-- | :-- | :-- |
 | **PostgreSQL 16 + pgvector 0.7+** | 主要關聯式資料庫 + 向量搜尋引擎 | Docker image: `pgvector/pgvector:pg16`；連線池: asyncpg + PgBouncer；HNSW 索引: `m=16, ef_construction=64`；每日 `pg_dump` 備份 |
 | **Redis 7+** | Session 快取（TTL 30 分鐘）、Rate Limiting Counter | Docker 部署搭配 AOF 持久化；`maxmemory-policy: allkeys-lru`；Key 格式: `session:line:{user_id}` |
-| **Google Gemini 3 Pro API** | LLM 推理（意圖識別、對話生成、NER、SOP 撰寫、Vision 分析） | 透過 LangChain langchain-google-genai 呼叫；重試策略: 3 次指數退避；Token 用量追蹤 |
+| **Google Gemini 2.5 Pro API** | LLM 推理（意圖識別、對話生成、NER、SOP 撰寫、Vision 分析） | 透過 LangChain langchain-google-genai 呼叫；重試策略: 3 次指數退避；Token 用量追蹤 |
 | **Google text-embedding-004** | 文本向量化（768 維） | 批次處理支援；向量正規化後存入 pgvector |
 | **LINE Messaging API** | Webhook 接收、訊息回覆/推送、用戶 Profile 查詢 | Webhook 簽章驗證（HMAC-SHA256）；Channel Access Token 管理；1 秒內回應 HTTP 200 |
 

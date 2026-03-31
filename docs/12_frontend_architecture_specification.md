@@ -66,6 +66,10 @@
 
 ---
 
+> **注意**：V1.0 Admin Panel 採用 FastAPI + Jinja2 + HTMX 伺服器端渲染架構（見 GEMINI.md）。本文件聚焦於 V2.0 技師工作台與增強管理後台的 Next.js 前端架構。
+
+---
+
 ## 第一部分：前端架構的第一性原理
 
 > **核心理念：** 本平台前端架構不是技術框架的堆砌，而是以「工具效率」為首要目標、以用戶價值與營運效率為導向的系統工程。管理員需要快速監控與操作，技師需要在手機上一鍵接單與回報 -- 這兩個核心場景驅動了所有架構決策。
@@ -136,9 +140,9 @@ graph TD
 
 每一個前端技術決策都應能追溯到其對業務目標的貢獻。以下是本專案關鍵決策的因果鏈：
 
-#### 決策 1：選擇 Next.js 14+ App Router
+#### 決策 1：選擇 Next.js 15.x App Router
 ```
-決策：採用 Next.js 14+ (App Router, React Server Components)
+決策：採用 Next.js 15.x (App Router, React Server Components)
   |
 原因：Admin Panel 大量數據表格適合 SSR 提升首屏速度；App Router 的 Layout 機制完美匹配
      管理後台側邊欄 + 內容區的佈局需求；RSC 減少客戶端 JavaScript 體積
@@ -247,7 +251,7 @@ graph TB
 
 | 方案類別 | 選用技術 | 選用原因 |
 |:---------|:---------|:---------|
-| **組件框架** | React 18+ (RSC) via Next.js 14+ | Server Components 減少 JS 體積、App Router Layout 機制、生態系統最豐富 |
+| **組件框架** | React 18+ (RSC) via Next.js 15.x | Server Components 減少 JS 體積、App Router Layout 機制、生態系統最豐富 |
 | **樣式方案** | Tailwind CSS 3.4+ | 零運行時開銷、設計令牌一致性、Utility-First 加速開發、完美支援 RSC |
 | **組件庫** | shadcn/ui | Headless + Radix UI 基礎、原始碼可控、A11y 內建、與 Tailwind 完美整合 |
 | **動畫庫** | Framer Motion | React 生態最佳動畫庫、Layout Animation、手勢支援（技師端滑動操作） |
@@ -833,9 +837,9 @@ export default config;
 
 ### 4.1 前端框架選擇
 
-**決策：Next.js 14+ (App Router)**
+**決策：Next.js 15.x (App Router)**
 
-| 評估維度 | Next.js 14+ (App Router) | React + Vite | 決策依據 |
+| 評估維度 | Next.js 15.x (App Router) | React + Vite | 決策依據 |
 |:---------|:------------------------|:-------------|:---------|
 | **SSR / SSG** | 內建 RSC + SSR + SSG | 需額外配置 | Admin Panel 數據表格適合 SSR 首屏渲染 |
 | **路由** | App Router 檔案系統路由 | 需 React Router | Layout 嵌套完美匹配後台側邊欄佈局 |
@@ -1801,11 +1805,11 @@ export interface Technician {
 | `/knowledge-base/manuals` | POST | `/api/v1/manuals/ingest` | PDF 手冊上傳 |
 | `/knowledge-base/sop-drafts` | GET | `/api/v1/sop-drafts` | SOP 草稿列表 |
 | `/knowledge-base/sop-drafts/[id]` | POST | `/api/v1/sop-drafts/{id}/approve` | SOP 審核 |
-| `/work-orders` (V2.0) | GET | `/api/v1/work-orders` | 工單列表 |
-| `/technicians` (V2.0) | GET | `/api/v1/technicians` | 技師列表 |
-| `/accounting/reconciliations` (V2.0) | GET | `/api/v1/accounting/reconciliations` | 對帳單列表 |
-| `/tech-login` (V2.0) | POST | `/api/v1/technicians/login` | 技師登入 |
-| `/pool` (V2.0) | GET | `/api/v1/work-orders/pool` | 技師案件池 |
+| `/work-orders` (V2.0) | GET | `/api/v2/work-orders` | 工單列表 |
+| `/technicians` (V2.0) | GET | `/api/v2/technicians` | 技師列表 |
+| `/accounting/reconciliations` (V2.0) | GET | `/api/v2/accounting/reconciliations` | 對帳單列表 |
+| `/tech-login` (V2.0) | POST | `/api/v2/technicians/login` | 技師登入 |
+| `/pool` (V2.0) | GET | `/api/v2/work-orders/pool` | 技師案件池 |
 
 ### 8.2 錯誤處理策略
 
@@ -2188,7 +2192,7 @@ const securityHeaders = [
 
 | ADR | 決策 | 狀態 |
 |:----|:-----|:-----|
-| ADR-FE-001 | 採用 Next.js 14+ App Router 作為前端框架 | 已批准 |
+| ADR-FE-001 | 採用 Next.js 15.x App Router 作為前端框架 | 已批准 |
 | ADR-FE-002 | 採用 TanStack Query 管理伺服器狀態 + Zustand 管理 UI 狀態 | 已批准 |
 | ADR-FE-003 | 採用 Tailwind CSS + shadcn/ui 作為樣式與組件庫方案 | 已批准 |
 | ADR-FE-004 | JWT Token 存於 httpOnly Cookie 而非 localStorage | 已批准 |
@@ -2202,7 +2206,7 @@ const securityHeaders = [
 
 ### C. 參考資料
 
-1. [Next.js 14 官方文檔](https://nextjs.org/docs)
+1. [Next.js 15 官方文檔](https://nextjs.org/docs)
 2. [React Server Components RFC](https://github.com/reactjs/rfcs/blob/main/text/0188-server-components.md)
 3. [TanStack Query v5 文檔](https://tanstack.com/query/latest)
 4. [shadcn/ui 官方文檔](https://ui.shadcn.com)

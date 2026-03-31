@@ -20,10 +20,10 @@
 
 ### 向量相似度搜尋資料
 
-- **案例庫 Embedding：** 歷史案例的向量表示（維度約 1536，使用 Google `text-embedding-004`），用於三層 AI 解析引擎的第一層「案例庫向量搜尋」。
+- **案例庫 Embedding：** 歷史案例的向量表示（維度約 768，使用 Google `text-embedding-004`），用於三層 AI 解析引擎的第一層「案例庫向量搜尋」。
 - **PDF 手冊 Embedding：** 電子鎖安裝手冊、維修手冊的分段向量化，用於第二層 RAG 檢索。
 - **SOP Embedding：** 自動生成的 SOP 文件向量化，用於知識庫自進化搜尋。
-- **相似度門檻：** 業務需求設定 RAG 相似度閾值 >= 0.75，低於此值轉入下一層處理。
+- **相似度門檻：** 業務需求設定 RAG 相似度閾值 >= 0.85，低於此值轉入下一層處理。
 
 **核心問題：** 如何在一個可維運的架構中同時滿足 ACID 事務需求與向量相似度搜尋需求？
 
@@ -78,7 +78,7 @@
 技術規格：
 - **PostgreSQL 版本：** 16.x
 - **pgvector 版本：** 0.7+（支援 HNSW 索引與 halfvec）
-- **Embedding 維度：** 1536（Google `text-embedding-004`）
+- **Embedding 維度：** 768（Google `text-embedding-004`）
 - **索引策略：** HNSW（`lists` 參數根據資料量動態調整）
 - **距離函數：** Cosine similarity（`vector_cosine_ops`）
 - **Python Driver：** asyncpg（搭配 SQLAlchemy 2.0 async）
@@ -101,13 +101,13 @@
   SELECT pc.*, ce.embedding <=> $1 AS distance
   FROM case_embeddings ce
   JOIN problem_cards pc ON pc.id = ce.problem_card_id
-  WHERE ce.embedding <=> $1 < 0.25  -- cosine distance < 0.25 即 similarity >= 0.75
+  WHERE ce.embedding <=> $1 < 0.15  -- cosine distance < 0.15 即 similarity >= 0.85
   ORDER BY distance
   LIMIT 5;
   ```
   一條 SQL 同時完成向量搜尋與 ProblemCard 關聯查詢，無需應用層二次組裝。
 - **成本可控：** 無需額外的向量資料庫服務費用，PostgreSQL 本身是開源免費軟體。
-- **效能足夠：** 根據 pgvector 基準測試，HNSW 索引在 100 萬 1536 維向量下，查詢延遲仍在 10ms 以下，召回率 > 95%。本平台初期預估案例庫 < 5 萬筆，完全在舒適範圍內。
+- **效能足夠：** 根據 pgvector 基準測試，HNSW 索引在 100 萬 768 維向量下，查詢延遲仍在 10ms 以下，召回率 > 95%。本平台初期預估案例庫 < 5 萬筆，完全在舒適範圍內。
 
 ### 負面影響與風險
 
@@ -129,11 +129,11 @@
 1. **Docker Image 準備：** 使用 `pgvector/pgvector:pg16` 官方 Docker image，已預裝 pgvector extension。
 2. **Extension 啟用：** 在資料庫初始化 migration 中執行 `CREATE EXTENSION IF NOT EXISTS vector;`。
 3. **Schema 設計：**
-   - 向量欄位使用 `vector(1536)` 類型。
+   - 向量欄位使用 `vector(768)` 類型。
    - 建立 HNSW 索引：`CREATE INDEX ON case_embeddings USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64);`。
    - ProblemCard 表與 case_embeddings 表以 Foreign Key 關聯。
 4. **SQLAlchemy Model 整合：** 使用 `pgvector-python` 套件提供的 SQLAlchemy 類型支援。
-5. **相似度搜尋封裝：** 建立 `VectorSearchRepository` 類，封裝向量搜尋邏輯，統一處理距離閾值（cosine distance < 0.25 = similarity >= 0.75）轉換。
+5. **相似度搜尋封裝：** 建立 `VectorSearchRepository` 類，封裝向量搜尋邏輯，統一處理距離閾值（cosine distance < 0.15 = similarity >= 0.85）轉換。
 6. **效能基準測試：** 在開發環境中灌入模擬資料（1 萬筆 embedding），驗證查詢延遲與召回率。
 
 ## 6. 相關參考

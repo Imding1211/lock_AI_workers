@@ -288,8 +288,8 @@ backend/src/smart_lock/
 │   │   │                               #     (name, skills, certifications,
 │   │   │                               #      current_location, availability, rating)
 │   │   │                               #   - DispatchMatch: 派工匹配結果
-│   │   └── value_objects.py            #   - WorkOrderStatus: PENDING / ASSIGNED / IN_PROGRESS
-│   │                                   #     / COMPLETED / CANCELLED
+│   │   └── value_objects.py            #   - WorkOrderStatus: CREATED / ASSIGNED / ACCEPTED / IN_PROGRESS
+│   │                                   #     / COMPLETED / CLOSED / CANCELLED
 │   │                                   #   - TechnicianSkill: 技師技能認證
 │   │                                   #   - GeoLocation: 經緯度座標
 │   │                                   #   - ServiceArea: 服務區域
@@ -727,7 +727,7 @@ backend/alembic/
 
 ## 5. 前端目錄詳解 (frontend/) - V2.0
 
-前端在 V2.0 階段新增，使用 Next.js 14+ App Router 架構，為管理後台與技師工作台提供 Web UI。
+前端在 V2.0 階段新增，使用 Next.js 15.x App Router 架構，為管理後台與技師工作台提供 Web UI。
 
 ```plaintext
 frontend/src/
@@ -1032,7 +1032,7 @@ LINE_CHANNEL_ACCESS_TOKEN=your-access-token
 
 # === Google AI ===
 GOOGLE_API_KEY=your-api-key
-GOOGLE_MODEL=gemini-3-pro
+GOOGLE_MODEL=gemini-2.5-pro
 GOOGLE_EMBEDDING_MODEL=text-embedding-004
 
 # === Auth ===
@@ -1115,7 +1115,7 @@ LLM System Prompt 以純文字檔案儲存，方便非工程人員編輯與版�
 
 | 類別 | 約定 | 範例 |
 |------|------|------|
-| React 元件 | `PascalCase.tsx` | `ProblemCardViewer.tsx` |
+| React 元件 | `kebab-case.tsx` | `problem-card-viewer.tsx` |
 | 工具函式/Hook | `camelCase.ts` | `useDebounce.ts`, `format.ts` |
 | 目錄 | `kebab-case` | `knowledge-base/`, `work-orders/` |
 | API 模組 | `kebab-case.ts` | `problem-cards.ts` |

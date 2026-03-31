@@ -20,9 +20,9 @@
 [資訊萃取] -- 從對話中提取結構化欄位填入 ProblemCard
     |         （鎖型型號、故障症狀、錯誤代碼、發生時間等）
     v
-[第一層：案例庫向量搜尋] -- similarity >= 0.75 → 直接回覆解決方案
+[第一層：案例庫向量搜尋] -- similarity >= 0.85 → 直接回覆解決方案
     |
-    v (similarity < 0.75)
+    v (similarity < 0.85)
 [第二層：PDF RAG] -- 檢索電子鎖手冊 → 生成基於文件的回答
     |
     v (仍無法解決)
@@ -90,7 +90,7 @@
 
 技術規格：
 - **LangChain 版本：** 0.3.x（最新穩定版，基於 Pydantic v2）
-- **LLM Provider：** Google Gemini 3 Pro（透過 `langchain-google-genai` 套件）
+- **LLM Provider：** Google Gemini 2.5 Pro（透過 `langchain-google-genai` 套件）
 - **Vector Store 整合：** `langchain-postgres`（PGVector 整合）
 - **可觀測性：** LangSmith（開發/測試環境啟用，生產環境選擇性啟用）
 - **Embedding Model：** Google `text-embedding-004`（768 維）
@@ -119,7 +119,7 @@
   chain = prompt | llm.with_structured_output(ProblemCard)
   card = await chain.ainvoke({"user_message": message})
   ```
-- **RAG 相似度閾值整合：** 在 Vector Store Retriever 設定 `search_kwargs={"score_threshold": 0.75}` 即可實現業務要求的相似度門檻。
+- **RAG 相似度閾值整合：** 在 Vector Store Retriever 設定 `search_kwargs={"score_threshold": 0.85}` 即可實現業務要求的相似度門檻。
 - **LangSmith 追蹤：** 每次 AI 對話的完整推論鏈路可在 LangSmith dashboard 中回溯，便於除錯與效能分析。
 
 ### 負面影響與風險
@@ -180,7 +180,7 @@
 - [LangChain Expression Language (LCEL)](https://python.langchain.com/docs/concepts/lcel/)
 - [LangSmith 文件](https://docs.smith.langchain.com/)
 - [langchain-postgres](https://github.com/langchain-ai/langchain-postgres)
-- [Google Gemini 3 Pro](https://ai.google.dev/gemini-api/docs)
+- [Google Gemini 2.5 Pro](https://ai.google.dev/gemini-api/docs)
 - ADR-001: 後端框架選型（FastAPI）
 - ADR-002: 資料庫選型（PostgreSQL + pgvector）
 - ADR-004: LINE Bot 對話架構設計

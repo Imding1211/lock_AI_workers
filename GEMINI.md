@@ -26,8 +26,8 @@
 - **資料驗證**: Pydantic v2
 
 ### AI & LLM
-- **模型**: Google Gemini 3 Pro (多模態理解、對話生成、SOP 草擬)
-- **框架**: LangChain 0.2+ (Prompt 管理、RAG Pipeline)
+- **模型**: Google Gemini 2.5 Pro (多模態理解、對話生成、SOP 草擬)
+- **框架**: LangChain 0.3.x (Prompt 管理、RAG Pipeline)
 - **向量化**: Google text-embedding-004 (768 維)
 
 ### 數據與基礎設施 (Data & Infra)
@@ -38,7 +38,7 @@
 
 ### 前端 (Frontend)
 - **V1.0 管理台**: FastAPI + Jinja2 + HTMX (伺服器端渲染)
-- **V2.0 技師端/管理台**: Next.js (React/TypeScript)
+- **V2.0 技師端/管理台**: Next.js 15.x (React/TypeScript)
 
 ---
 
@@ -79,7 +79,7 @@ pip install -r requirements.txt
 ### 啟動與測試 (預期指令)
 ```bash
 # 啟動開發伺服器
-uvicorn src.smartlock.main:app --reload
+uvicorn backend.src.smart_lock.main:app --reload
 
 # 執行 Docker Compose
 docker-compose up -d

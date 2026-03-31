@@ -67,7 +67,7 @@
 | `Given` | 場景的初始狀態 (Arrange) | `Given a ProblemCard exists for case "C-001"` |
 | `When` | 使用者執行的操作 (Act) | `When the user sends "電子鎖打不開"` |
 | `Then` | 預期的結果 (Assert) | `Then the system should respond with a solution` |
-| `And` / `But` | 連接同類步驟 | `And the confidence score should be above 0.75` |
+| `And` / `But` | 連接同類步驟 | `And the confidence score should be above 0.85` |
 
 ### 常用標籤
 
@@ -282,7 +282,7 @@ Feature: ProblemCard Smart Triage
 
 ### Feature: 三層解決引擎
 
-> 系統依序嘗試三層解決策略：L1 案例庫向量搜尋（相似度 >= 0.75）→ L2 PDF 手冊 RAG → L3 真人客服轉接，直到問題解決或升級。
+> 系統依序嘗試三層解決策略：L1 案例庫向量搜尋（相似度 >= 0.85）→ L2 PDF 手冊 RAG → L3 真人客服轉接，直到問題解決或升級。
 
 ```gherkin
 Feature: Three-Layer Resolution Engine
@@ -322,7 +322,7 @@ Feature: Three-Layer Resolution Engine
       | brand    | Samsung                    |
       | model    | SHP-DP609                  |
       | symptom  | 如何新增臨時密碼給訪客        |
-    And the Layer 1 vector search returns a top score of 0.52 which is below threshold 0.75
+    And the Layer 1 vector search returns a top score of 0.52 which is below threshold 0.85
     When the system escalates to Layer 2 RAG pipeline
     And the system queries the Samsung SHP-DP609 installation manual PDF
     Then the RAG pipeline should retrieve relevant passages about "temporary password setup"
@@ -385,7 +385,7 @@ Feature: Three-Layer Resolution Engine
       | model    | YDR-323            |
       | symptom  | 開門時發出異常聲音    |
     When the system performs a vector similarity search on the case library
-    And the top 3 results have similarity scores of 0.78, 0.76, and 0.75
+    And the top 3 results have similarity scores of 0.91, 0.88, and 0.86
     Then the system should present all 3 candidate solutions to the user
     And the system should ask "以下有幾個可能的解決方案，請問哪一個最符合您的狀況？"
     And each candidate should display a brief summary for the user to choose
@@ -399,8 +399,8 @@ Feature: Three-Layer Resolution Engine
     Examples:
       | brand   | model      | symptom            | score | resolution_path            |
       | Yale    | YDM-4109   | 電池耗電過快        | 0.95  | resolved_at_layer_1        |
-      | Samsung | SHP-DP609  | 藍牙配對失敗        | 0.75  | resolved_at_layer_1        |
-      | Gateman | WV-40      | 反鎖無法開啟        | 0.74  | escalate_to_layer_2        |
+      | Samsung | SHP-DP609  | 藍牙配對失敗        | 0.85  | resolved_at_layer_1        |
+      | Gateman | WV-40      | 反鎖無法開啟        | 0.84  | escalate_to_layer_2        |
       | Milre   | MI-6800    | 密碼重設方法        | 0.50  | escalate_to_layer_2        |
       | Unknown | Unknown    | 未知品牌鎖故障       | 0.20  | escalate_to_layer_2_then_3 |
 ```

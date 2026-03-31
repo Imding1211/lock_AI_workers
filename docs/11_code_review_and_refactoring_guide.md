@@ -34,7 +34,7 @@
   - [4.5 Async Context Manager 封裝](#45-async-context-manager-封裝)
   - [4.6 常見 Code Smells 與對應重構手法](#46-常見-code-smells-與對應重構手法)
 - [5. TypeScript/React Review 指南 (V2.0)](#5-typescriptreact-review-指南-v20)
-  - [5.1 Next.js 14+ 規範](#51-nextjs-14-規範)
+  - [5.1 Next.js 15.x 規範](#51-nextjs-15x-規範)
   - [5.2 元件設計原則](#52-元件設計原則)
   - [5.3 型別安全](#53-型別安全)
   - [5.4 狀態管理與資料擷取](#54-狀態管理與資料擷取)
@@ -284,7 +284,7 @@ async def process_event_async(event: MessageEvent) -> None:
 
 ### 3.3 LLM 整合安全性
 
-本平台使用 Google Gemini 3 Pro 進行意圖辨識、RAG 回答生成、SOP 草稿撰寫等功能。LLM 整合是最容易引入安全風險的區域。
+本平台使用 Google Gemini 2.5 Pro 進行意圖辨識、RAG 回答生成、SOP 草稿撰寫等功能。LLM 整合是最容易引入安全風險的區域。
 
 #### Prompt Injection 防護
 
@@ -364,7 +364,7 @@ async def call_gemini(prompt: str) -> str:
         extra={
             "input_tokens": response.usage_metadata.prompt_token_count,
             "output_tokens": response.usage_metadata.candidates_token_count,
-            "model": "gemini-3-pro",
+            "model": "gemini-2.5-pro",
         },
     )
     return response.text
@@ -967,9 +967,9 @@ async def process_batch_embeddings(texts: list[str]) -> list[list[float]]:
 
 ## 5. TypeScript/React Review 指南 (V2.0)
 
-V2.0 引入 Next.js 14+ 前端，用於技師工作台與管理後台。以下為前端程式碼的 Review 重點。
+V2.0 引入 Next.js 15.x 前端，用於技師工作台與管理後台。以下為前端程式碼的 Review 重點。
 
-### 5.1 Next.js 14+ 規範
+### 5.1 Next.js 15.x 規範
 
 #### Server Component vs Client Component 判斷
 

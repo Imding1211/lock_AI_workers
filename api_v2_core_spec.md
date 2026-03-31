@@ -76,8 +76,8 @@
 *   **Endpoint:** `POST /technician/work-orders/{work_order_id}/complete`
 *   **Content-Type:** `multipart/form-data` (因為要傳照片)
 *   **Request 參數 (Form Data):**
-    *   `service_report`: "已更換主機板，測試正常"
-    *   `materials_used`: `[{"name": "AA電池", "qty": 4, "price": 100}]` (JSON 字串)
+    *   `summary`: "已更換主機板，測試正常"
+    *   `materials_used`: `[{"name": "AA電池", "quantity": 4, "unit_price": 100}]` (JSON 字串)
     *   `before_photos`: (File 上傳)
     *   `after_photos`: (File 上傳)
 *   **Response (200 OK):**
@@ -100,14 +100,13 @@
 
 *   **Endpoint:** `GET /admin/work-orders`
 *   **Request 參數 (Query):**
-    *   `status`: (例如 `pending`, `in_progress`, `completed`)
+    *   `status`: (例如 `created`, `assigned`, `accepted`, `in_progress`, `completed`, `closed`, `cancelled`)
     *   `technician_id`: 查詢特定技師的單
-    *   `page`: 1
     *   `limit`: 20
+    *   `cursor`: (選填，上一頁回傳的 `next_cursor` 值)
 *   **Response (200 OK):**
     ```json
     {
-      "total_count": 150,
       "data": [
         {
           "work_order_id": "uuid-1234",
@@ -116,7 +115,11 @@
           "customer_phone": "0912345678",
           "created_at": "2026-03-31T10:00:00Z"
         }
-      ]
+      ],
+      "pagination": {
+        "next_cursor": "eyJpZCI6ICJ1dWlkLTEyMzUifQ==",
+        "has_more": true
+      }
     }
     ```
 

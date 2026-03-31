@@ -43,7 +43,7 @@
 
 **對應架構文件**: `docs/05_architecture_and_design_document.md`
 **對應專案結構**: `docs/08_project_structure_guide.md`
-**對應資料庫 Schema**: `SQL/Schema.sql`
+**對應資料庫 Schema**: `Schema.sql`
 
 ---
 
@@ -293,7 +293,7 @@ async def generate_problem_card(
 *   **不變性 (Invariants)**:
     1. `completeness_score` 永遠在 `0.0` ~ `1.0` 之間。
     2. 一個 `conversations` 最多對應一張 `problem_cards`（UNIQUE FK 約束）。
-    3. `symptoms` JSONB 欄位始終為陣列格式。
+    3. `symptoms` 欄位為 TEXT 純文字格式。
 
 ---
 
@@ -494,7 +494,7 @@ async def search(
 
 ### 規格 3-3: RAGStrategy.generate
 
-**描述 (Description)**: L2 策略 — 基於 ProblemCard 的問題描述，從 `manual_chunks` 檢索相關段落，結合 Gemini 3 Pro 生成解決方案。
+**描述 (Description)**: L2 策略 — 基於 ProblemCard 的問題描述，從 `manual_chunks` 檢索相關段落，結合 Gemini 2.5 Pro 生成解決方案。
 
 **函式簽名**:
 ```python
@@ -512,7 +512,7 @@ async def generate(
     1. `problem_card` 至少包含 `brand` 和 `symptoms` 欄位。
     2. `top_k_chunks` 必須大於 0 且小於等於 20。
     3. `confidence_threshold` 必須在 `0.0` ~ `1.0` 之間。
-    4. Embedding Service、LLMGateway（Gemini 3 Pro）、PostgreSQL + pgvector 連線均可用。
+    4. Embedding Service、LLMGateway（Gemini 2.5 Pro）、PostgreSQL + pgvector 連線均可用。
 
 *   **後置條件 (Postconditions)**:
     1. 回傳的 `RAGResultDTO` 包含 `answer`（生成的解決方案文字）、`confidence_score`、`source_chunks`（引用的手冊段落列表）。
@@ -1170,4 +1170,41 @@ Repository 介面使用 Protocol（非 ABC）。
 
 **文件結尾**
 
-*本文件為 V1.0 核心模組的模組規格與測試案例定義。V2.0 派工與帳務模組（DispatchEngine, PricingEngine, AccountingModule）的規格將在 V2.0 設計階段補充。*
+*本文件為 V1.0 核心模組的模組規格與測試案例定義。V2.0 派工與帳務模組的介面契約初稿見下方章節，詳細實作規格將於 Phase 5 設計階段完善。*
+
+---
+
+## V2.0 模組規格（派工與帳務系統）
+
+> **狀態：** `待補充 (TODO)`
+> 以下為 V2.0 核心模組的介面契約初稿，詳細實作規格將於 Phase 5 設計階段完善。
+
+### Module 6: DispatchService（派工邏輯服務）
+
+**職責：** 管理工單建立、技師匹配與派工流程。
+
+| 方法 | 輸入 | 輸出 | 說明 |
+|------|------|------|------|
+| `create_work_order(problem_card_id)` | ProblemCard UUID | WorkOrder | 由已確認的 ProblemCard 建立工單 |
+| `auto_match(work_order_id)` | WorkOrder UUID | List[Technician] (Top-5) | 依地區 + 技能匹配推薦候選技師 |
+| `accept_order(work_order_id, technician_id)` | WorkOrder UUID, Technician UUID | WorkOrder | 技師接單，狀態轉為 accepted |
+| `complete_order(work_order_id, report)` | WorkOrder UUID, CompletionReport | WorkOrder | 提交完工報告，狀態轉為 completed |
+
+### Module 7: PricingService（報價引擎）
+
+**職責：** 根據品牌、鎖型、難度計算維修報價。
+
+| 方法 | 輸入 | 輸出 | 說明 |
+|------|------|------|------|
+| `calculate_price(brand, lock_type, difficulty)` | str, str, str | PriceEstimate | 查詢 price_rules 表計算基礎報價 |
+| `apply_modifiers(base_price, modifiers)` | Decimal, List[Modifier] | Decimal | 套用加價規則（夜間、偏遠等） |
+
+### Module 8: AccountingService（帳務服務）
+
+**職責：** 處理發票產生、代墊款核銷與月結報表。
+
+| 方法 | 輸入 | 輸出 | 說明 |
+|------|------|------|------|
+| `generate_invoice(work_order_id)` | WorkOrder UUID | Invoice | 工單完工後產生發票 |
+| `process_reimbursement(invoice_id, materials)` | Invoice UUID, List[Material] | ReimbursementResult | 審核技師代墊材料費用 |
+| `generate_monthly_report(technician_id, month)` | Technician UUID, str | MonthlyReport | 產生技師月結佣金報表 |

@@ -77,7 +77,7 @@ graph TB
 
     subgraph "外部系統 (External Systems)"
         LINE["LINE Messaging API<br/>---<br/>訊息收發、Rich Menu<br/>Flex Message 推送"]
-        GOOGLE_AI["Google Gemini 3 Pro API<br/>---<br/>自然語言理解、意圖識別<br/>對話生成、SOP 草稿生成"]
+        GOOGLE_AI["Google Gemini 2.5 Pro API<br/>---<br/>自然語言理解、意圖識別<br/>對話生成、SOP 草稿生成"]
     end
 
     LU -- "LINE 訊息<br/>(文字/圖片/位置)" --> SYS
@@ -105,7 +105,7 @@ graph TB
 
     subgraph "外部系統"
         LINE_API["LINE Messaging API"]
-        GOOGLE_AI_API["Google Gemini 3 Pro API"]
+        GOOGLE_AI_API["Google Gemini 2.5 Pro API"]
     end
 
     subgraph "Platform Containers"
@@ -207,7 +207,8 @@ graph TB
     TLR --> EVT
     DSP --> EVT
 
-    ENT --> REPO
+    TLR --> REPO
+    KBM --> REPO
     KBM --> EMB
     TLR --> LLM
     SOPGen --> LLM
@@ -357,13 +358,13 @@ graph TB
 | **後端語言** | Python | 3.11+ | 核心業務邏輯 |
 | **後端框架** | FastAPI | 0.110+ | REST API / WebSocket / Webhook |
 | **ASGI Server** | Uvicorn | 0.29+ | 高效能非同步 HTTP Server |
-| **LLM 框架** | LangChain | 0.2+ | LLM 調用抽象、Chain 編排、Prompt 管理 |
-| **LLM 模型** | Google Gemini 3 Pro | - | 意圖識別、對話生成、SOP 草稿 |
+| **LLM 框架** | LangChain | 0.3.x | LLM 調用抽象、Chain 編排、Prompt 管理 |
+| **LLM 模型** | Google Gemini 2.5 Pro | - | 意圖識別、對話生成、SOP 草稿 |
 | **Embedding 模型** | Google text-embedding-004 | - | 文本向量化 (768 維) |
 | **關聯式資料庫** | PostgreSQL | 16 | 主要資料儲存 |
 | **向量擴展** | pgvector | 0.7+ | 向量索引與相似度搜尋 |
 | **快取** | Redis | 7+ | Session 快取、Rate Limiting |
-| **前端框架 (V2.0)** | Next.js (React) | 14+ | 技師 Web App / 管理後台 |
+| **前端框架 (V2.0)** | Next.js (React) | 15.x | 技師 Web App / 管理後台 |
 | **前端語言 (V2.0)** | TypeScript | 5+ | 型別安全的前端開發 |
 | **Admin UI (V1.0)** | FastAPI + Jinja2 / HTMX | - | 輕量管理後台 |
 | **容器化** | Docker + docker-compose | 24+ | 開發與部署環境標準化 |
@@ -383,7 +384,7 @@ graph TB
 | :--- | :--- | :--- | :--- |
 | ADR-001 | 選用 FastAPI 作為後端框架 | Accepted | 全系統 |
 | ADR-002 | 選用 PostgreSQL + pgvector 作為資料庫與向量儲存 | Accepted | 數據層 |
-| ADR-003 | 選用 LangChain + Google Gemini 3 Pro 作為 LLM 方案 | Accepted | AI 元件 |
+| ADR-003 | 選用 LangChain + Google Gemini 2.5 Pro 作為 LLM 方案 | Accepted | AI 元件 |
 | ADR-004 | V1.0 採用 Modular Monolith 架構 | Accepted | 全系統 |
 | ADR-005 | 選用 Redis 作為 Session 與快取方案 | Accepted | 數據層 |
 | ADR-006 | Admin UI V1.0 使用 Jinja2 + HTMX，V2.0 遷移至 Next.js | Accepted | 前端 |
@@ -404,7 +405,7 @@ graph TB
 | FR-102 | 多輪對話管理 | 維護對話上下文，支援多輪問診流程，對話超時自動清理 |
 | FR-103 | ProblemCard 引擎 | AI 輔助從對話中提取結構化欄位，建立問題卡，識別缺失欄位並追問 |
 | FR-104 | 三層解決機制 (L1) | 知識庫精確匹配：向量搜尋 + 關鍵字匹配，命中閾值 >= 0.85 |
-| FR-105 | 三層解決機制 (L2) | AI 推理生成：基於 ProblemCard + 手冊段落 + 歷史案例，使用 Gemini 3 Pro 生成解決建議 |
+| FR-105 | 三層解決機制 (L2) | AI 推理生成：基於 ProblemCard + 手冊段落 + 歷史案例，使用 Gemini 2.5 Pro 生成解決建議 |
 | FR-106 | 三層解決機制 (L3) | 轉人工/建立工單：AI 無法解決時，收集客戶資訊準備轉接或建立派工需求 |
 | FR-107 | 知識庫管理 | CaseEntry CRUD、PDF 手冊上傳與自動分段、Embedding 批次計算與更新 |
 | FR-108 | SOP 自動生成 | 從成功對話中萃取解決模式，自動草擬 SOP，管理員審核後上架 |
@@ -432,7 +433,7 @@ graph TB
 | **API 延遲** | REST API 端點的回應延遲（不含 LLM 呼叫） | P95 < 2 秒 | V1.0 |
 | **LLM 回應延遲** | LLM API 呼叫的端到端延遲 | P95 < 10 秒（含網路） | V1.0 |
 | **可用性** | 系統正常運行時間 | >= 99.5%（月度） | V1.0 |
-| **資料備份** | 每日自動備份 | 每日 1 次，保留 7 天 | V1.0 |
+| **資料備份** | 每日自動備份 | 每日 1 次，保留 30 天 | V1.0 |
 | **安全性** | 資料傳輸加密 | SSL/TLS (HTTPS) | V1.0 |
 | **安全性** | LINE Webhook 驗證 | HMAC-SHA256 簽章驗證 | V1.0 |
 | **安全性** | API 認證 | JWT Token（Admin / Technician） | V1.0 / V2.0 |
@@ -507,7 +508,7 @@ graph TB
 
     subgraph "External Services"
         LINE_MsgAPI["LINE Messaging API"]
-        Google_AI_API["Google AI API<br/>(Gemini 3 Pro + Embeddings)"]
+        Google_AI_API["Google AI API<br/>(Gemini 2.5 Pro + Embeddings)"]
     end
 
     subgraph "Application Core (FastAPI)"
@@ -592,9 +593,9 @@ graph TB
 | **LINE Webhook Handler** | 接收 LINE 平台的 Webhook 回調事件，驗證 HMAC-SHA256 簽章，解析事件類型（Message, Postback, Follow），路由至對應處理器 | FastAPI, line-bot-sdk | Conversation Manager | V1.0 |
 | **Conversation Manager** | 管理對話狀態機（Idle -> Collecting -> Resolving -> Resolved/Escalated），維護多輪對話上下文，Session 超時處理（30 分鐘），訊息收發協調 | Python, Redis | ProblemCard Engine, Three-Layer Resolver, LINE SDK Adapter, Redis | V1.0 |
 | **ProblemCard Engine** | 從對話中提取結構化問題描述，AI 輔助欄位推斷（從自然語言中提取 model/location/symptoms），識別缺失欄位並產生追問訊息 | Python, LangChain | LLM Gateway, PostgreSQL | V1.0 |
-| **Three-Layer Resolver** | 依序執行三層解決機制：L1 向量搜尋 + 關鍵字匹配 -> L2 Gemini 3 Pro 推理（RAG）-> L3 轉人工/建單。記錄解決路徑供 SOP 生成使用 | Python, LangChain | Knowledge Base Manager, LLM Gateway, Dispatch Engine (V2.0) | V1.0 |
+| **Three-Layer Resolver** | 依序執行三層解決機制：L1 向量搜尋 + 關鍵字匹配 -> L2 Gemini 2.5 Pro 推理（RAG）-> L3 轉人工/建單。記錄解決路徑供 SOP 生成使用 | Python, LangChain | Knowledge Base Manager, LLM Gateway, Dispatch Engine (V2.0) | V1.0 |
 | **Knowledge Base Manager** | CaseEntry 與 ManualChunk 的 CRUD 操作，PDF 上傳後自動分段（chunk），Embedding 批次計算與增量更新，向量搜尋介面 | Python, PyMuPDF, pgvector | LLM Gateway (Embedding), PostgreSQL + pgvector | V1.0 |
-| **SOP Generator** | 監聽「問題成功解決」事件，分析對話記錄與解決路徑，使用 Gemini 3 Pro 草擬 SOP，提交至管理員審核佇列 | Python, LangChain | LLM Gateway, PostgreSQL | V1.0 |
+| **SOP Generator** | 監聽「問題成功解決」事件，分析對話記錄與解決路徑，使用 Gemini 2.5 Pro 草擬 SOP，提交至管理員審核佇列 | Python, LangChain | LLM Gateway, PostgreSQL | V1.0 |
 | **LLM Gateway** | LangChain 封裝的 LLM 呼叫統一入口，管理 Prompt Templates，追蹤 Token 使用量，實現 retry/fallback 策略，回應品質過濾 | LangChain, Google AI SDK | Google AI API | V1.0 |
 | **LINE SDK Adapter** | 封裝 line-bot-sdk-python，提供 Reply Message, Push Message, Flex Message Builder 等便捷介面 | line-bot-sdk-python | LINE Messaging API | V1.0 |
 | **Auth Module** | JWT Token 發行與驗證，Admin / Technician 角色區分，API 存取控制 | FastAPI Security, JWT | PostgreSQL, Redis | V1.0 |
@@ -618,7 +619,7 @@ graph TB
    - 無 Session -> 建立新 Conversation，狀態設為 Collecting
    - 有 Session -> 載入既有對話上下文
 5. Conversation Manager 將用戶訊息傳給 ProblemCard Engine
-6. ProblemCard Engine 呼叫 LLM Gateway -> Gemini 3 Pro，從訊息中提取：
+6. ProblemCard Engine 呼叫 LLM Gateway -> Gemini 2.5 Pro，從訊息中提取：
    - symptoms: "門鎖打不開"
    - intent: "報修"
    - 缺失欄位：model, location, door_status, network
@@ -632,7 +633,7 @@ graph TB
     - 命中 -> 回傳解決方案，Conversation 狀態 -> Resolved
     - 未命中 -> 進入 L2
 12. L2: Three-Layer Resolver 組裝 RAG 上下文（ProblemCard + 相關 ManualChunk + 近似 CaseEntry），
-    呼叫 LLM Gateway -> Gemini 3 Pro 生成解決建議
+    呼叫 LLM Gateway -> Gemini 2.5 Pro 生成解決建議
     - 生成品質通過過濾 -> 回傳解決方案，Conversation 狀態 -> Resolved
     - 品質不足 -> 進入 L3
 13. L3: 收集客戶聯絡資訊，提示將轉接人工客服或安排技師到場
@@ -669,7 +670,7 @@ graph TB
 3. Dispatch Engine 執行智能匹配：
    a. 篩選技師：技能涵蓋該鎖型品牌、服務地區涵蓋該地點
    b. 排序：綜合評分 = 0.4 * 技能匹配度 + 0.3 * 距離評分 + 0.3 * 歷史評分
-   c. 選出 Top-1 技師，WorkOrder 狀態 -> Assigned
+   c. 推薦 Top-5 候選技師至案件池，由技師搶單
 4. Dispatch Engine 透過 WebSocket 即時通知 Technician Web App
 5. 技師 在 Web App 看到新工單通知，查看工單詳情（ProblemCard 摘要、客戶地址、預估報價）
 6. 技師 接單 -> WorkOrder 狀態 -> Accepted
@@ -688,7 +689,7 @@ graph TB
    a. 讀取完整 Conversation messages
    b. 讀取 ProblemCard 內容
    c. 識別解決路徑（L1 命中的 CaseEntry 或 L2 生成的方案）
-3. SOP Generator 呼叫 LLM Gateway -> Gemini 3 Pro，使用專用 Prompt Template：
+3. SOP Generator 呼叫 LLM Gateway -> Gemini 2.5 Pro，使用專用 Prompt Template：
    - 輸入：ProblemCard + 解決步驟 + 用戶反饋
    - 輸出：結構化 SOP（適用條件、步驟清單、注意事項）
 4. SOPDraft 寫入 PostgreSQL，狀態設為 PendingReview
@@ -719,12 +720,12 @@ graph TB
 | 分類 | 選用技術 | 選擇理由 (Justification) | 考量的備選方案 | 風險/成熟度 | 相關 ADR |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **後端框架** | Python 3.11+ / FastAPI | 1. 原生 async/await 支援，適合 I/O 密集的 LLM 呼叫場景<br/>2. 自動 OpenAPI 文檔生成，降低 API 文檔維護成本<br/>3. Pydantic 整合提供強型別驗證<br/>4. Python 生態在 AI/ML 領域最為豐富 | **Django REST Framework**: 功能全面但較重，async 支援尚不成熟<br/>**Node.js / Express**: 非同步效能佳，但 Python 在 AI 生態更強<br/>**Go / Gin**: 高效能，但 LLM 庫生態不如 Python | 成熟 (Mature) | ADR-001 |
-| **LLM 框架** | LangChain 0.2+ | 1. 統一抽象層，便於切換 LLM Provider<br/>2. 內建 Chain/Agent 編排能力<br/>3. RAG pipeline 原生支援<br/>4. Prompt Template 管理<br/>5. 活躍社群與豐富文檔 | **直接使用 Google AI SDK**: 更輕量，但缺乏抽象層與 RAG 支援<br/>**LlamaIndex**: RAG 專精，但通用性不如 LangChain<br/>**Semantic Kernel**: 微軟出品，Python 支援較弱 | 成熟但迭代快 | ADR-003 |
-| **LLM 模型** | Google Gemini 3 Pro | 1. 目前最佳的多模態理解能力（可處理用戶上傳的門鎖照片）<br/>2. 中文對話品質優異<br/>3. Function Calling 支援結構化輸出<br/>4. 穩定的 API 可用性 | **Claude 3.5 Sonnet**: 同等級能力，但中文場景資料較少<br/>**OpenAI GPT-4o**: 同等級能力，成熟穩定<br/>**本地部署 LLM**: 延遲低但硬體成本高，品質不及 Gemini 3 Pro | 成熟 (Mature) | ADR-003 |
-| **Embedding 模型** | text-embedding-004 | 1. 768 維向量，平衡精度與成本<br/>2. 與 Gemini 3 Pro 同一供應商，降低整合複雜度<br/>3. 支援 dimensions 參數可降維<br/>4. 多語言支援優異 | **OpenAI text-embedding-3-small**: 1536 維，精度高但增加供應商依賴<br/>**Cohere Embed**: 多語言能力強，但增加供應商依賴<br/>**本地 BERT**: 零成本但精度差且需維護 GPU | 成熟 (Mature) | ADR-008 |
+| **LLM 框架** | LangChain 0.3.x | 1. 統一抽象層，便於切換 LLM Provider<br/>2. 內建 Chain/Agent 編排能力<br/>3. RAG pipeline 原生支援<br/>4. Prompt Template 管理<br/>5. 活躍社群與豐富文檔 | **直接使用 Google AI SDK**: 更輕量，但缺乏抽象層與 RAG 支援<br/>**LlamaIndex**: RAG 專精，但通用性不如 LangChain<br/>**Semantic Kernel**: 微軟出品，Python 支援較弱 | 成熟但迭代快 | ADR-003 |
+| **LLM 模型** | Google Gemini 2.5 Pro | 1. 目前最佳的多模態理解能力（可處理用戶上傳的門鎖照片）<br/>2. 中文對話品質優異<br/>3. Function Calling 支援結構化輸出<br/>4. 穩定的 API 可用性 | **Claude 3.5 Sonnet**: 同等級能力，但中文場景資料較少<br/>**OpenAI GPT-4o**: 同等級能力，成熟穩定<br/>**本地部署 LLM**: 延遲低但硬體成本高，品質不及 Gemini 2.5 Pro | 成熟 (Mature) | ADR-003 |
+| **Embedding 模型** | text-embedding-004 | 1. 768 維向量，平衡精度與成本<br/>2. 與 Gemini 2.5 Pro 同一供應商，降低整合複雜度<br/>3. 支援 dimensions 參數可降維<br/>4. 多語言支援優異 | **OpenAI text-embedding-3-small**: 1536 維，精度高但增加供應商依賴<br/>**Cohere Embed**: 多語言能力強，但增加供應商依賴<br/>**本地 BERT**: 零成本但精度差且需維護 GPU | 成熟 (Mature) | ADR-008 |
 | **資料庫** | PostgreSQL 16 + pgvector | 1. 單一資料庫同時提供關聯式與向量儲存，架構最簡<br/>2. pgvector 支援 HNSW 索引，查詢效能滿足需求<br/>3. 團隊熟悉 PostgreSQL<br/>4. 成熟的備份、複製、監控生態 | **PostgreSQL + Pinecone**: 向量搜尋更專業，但增加基礎設施與成本<br/>**PostgreSQL + Milvus**: 自建向量 DB，運維複雜度高<br/>**MongoDB + Atlas Vector**: 文件型 DB，但本專案需要強事務保證 | 成熟 (Mature) | ADR-002 |
 | **快取** | Redis 7+ | 1. 對話 Session 暫存（TTL 30 分鐘）<br/>2. Rate Limiting（LINE Webhook 防洪）<br/>3. 極低延遲（< 1ms）<br/>4. 成熟穩定，運維成本低 | **Memcached**: 更簡單但功能不足（無 TTL 精細控制）<br/>**Application Memory Cache**: 不支援多 Worker 共享 | 成熟 (Mature) | ADR-005 |
-| **前端 (V2.0)** | Next.js 14+ / TypeScript | 1. React 生態系最成熟的全端框架<br/>2. SSR/SSG 提升首屏載入速度<br/>3. TypeScript 型別安全<br/>4. App Router 簡化路由管理 | **Nuxt.js (Vue)**: 同類框架，但 React 生態更大<br/>**SvelteKit**: 更輕量但生態較小<br/>**純 React SPA**: 無 SSR 支援，SEO 與首屏效能較差 | 成熟 (Mature) | ADR-006 |
+| **前端 (V2.0)** | Next.js 15.x / TypeScript | 1. React 生態系最成熟的全端框架<br/>2. SSR/SSG 提升首屏載入速度<br/>3. TypeScript 型別安全<br/>4. App Router 簡化路由管理 | **Nuxt.js (Vue)**: 同類框架，但 React 生態更大<br/>**SvelteKit**: 更輕量但生態較小<br/>**純 React SPA**: 無 SSR 支援，SEO 與首屏效能較差 | 成熟 (Mature) | ADR-006 |
 | **Admin UI (V1.0)** | Jinja2 + HTMX | 1. 伺服器端渲染，無需前端建置流程<br/>2. HTMX 提供類 SPA 體驗，但不需要 JavaScript 框架<br/>3. V1.0 快速交付，V2.0 再遷移至 Next.js | **直接用 Next.js**: 功能更強，但 V1.0 階段前端工作量太大<br/>**Streamlit**: 快速原型，但自訂性差 | 成熟 (Mature) | ADR-006 |
 | **容器化** | Docker + docker-compose | 1. 開發環境與部署環境一致<br/>2. 所有服務（API, DB, Redis）一鍵啟動<br/>3. 團隊熟悉，學習成本為零 | **Kubernetes**: V1.0 階段 overkill<br/>**Podman**: Docker 相容但生態較小 | 成熟 (Mature) | ADR-007 |
 | **CI/CD** | GitHub Actions | 1. 與 GitHub 程式碼倉庫無縫整合<br/>2. 社群 Actions 豐富<br/>3. 免費額度足夠小型團隊使用 | **GitLab CI**: 功能強大但需遷移倉庫<br/>**Jenkins**: 靈活但維護成本高 | 成熟 (Mature) | - |
@@ -806,7 +807,7 @@ erDiagram
         string brand "nullable - applicable brand"
         string lock_type "nullable - applicable lock type"
         string difficulty "easy | medium | hard"
-        vector embedding "1536-dim pgvector"
+        vector embedding "768-dim pgvector"
         string source "manual_input | sop_approved | imported"
         uuid approved_by FK "nullable - admin who approved"
         boolean is_active
@@ -823,7 +824,7 @@ erDiagram
         string chapter_title "nullable"
         text content
         int token_count
-        vector embedding "1536-dim pgvector"
+        vector embedding "768-dim pgvector"
         timestamp created_at
     }
 
@@ -967,7 +968,7 @@ graph LR
         CM["Conversation Manager<br/>Load/Create Session"]
         PCE["ProblemCard Engine<br/>Extract Fields (LLM)"]
         L1["L1: Vector Search<br/>(pgvector cosine similarity)"]
-        L2["L2: AI Reasoning<br/>(RAG - Gemini 3 Pro)"]
+        L2["L2: AI Reasoning<br/>(RAG - Gemini 2.5 Pro)"]
         L3["L3: Escalation<br/>(Human / WorkOrder)"]
     end
 
@@ -1015,7 +1016,7 @@ graph LR
 **備份策略：**
 
 - 每日 01:00 AM (UTC+8) 執行 `pg_dump` 全量備份
-- 備份檔案保留 7 天，超過自動清理
+- 備份檔案保留 30 天，超過自動清理
 - 備份檔案壓縮後存放至獨立的備份目錄（或 S3 bucket）
 - 每月執行一次備份恢復驗證
 
@@ -1071,7 +1072,7 @@ L1 解決機制的向量搜尋流程：
 | :--- | :--- | :--- |
 | CaseEntry 數量 | 500 - 2,000 筆 | 初始導入 + SOP 審核上架 |
 | ManualChunk 數量 | 5,000 - 20,000 筆 | 取決於上傳的 PDF 手冊數量 |
-| 向量索引記憶體 | ~100 MB | 每個 1536 維 float32 向量約 6KB，20K 筆約 120MB |
+| 向量索引記憶體 | ~50 MB | 每個 768 維 float32 向量約 3KB，20K 筆約 60MB |
 | 單次向量搜尋延遲 | < 10ms | HNSW 在此規模下查詢極快 |
 | Embedding 計算延遲 | ~200ms / 次 | Google AI API 呼叫（含網路） |
 
@@ -1198,7 +1199,7 @@ graph LR
 
 | 環境 | 用途 | 基礎設施 | 資料 | 外部服務 |
 | :--- | :--- | :--- | :--- | :--- |
-| **Development** | 本地開發與除錯 | Docker Compose (local) | SQLite / PostgreSQL (local)，Mock 資料 | LINE Bot: 使用 ngrok 暫時隧道。Google AI: 開發帳號（設定用量上限） |
+| **Development** | 本地開發與除錯 | Docker Compose (local) | PostgreSQL (local Docker)，Mock 資料 | LINE Bot: 使用 ngrok 暫時隧道。Google AI: 開發帳號（設定用量上限） |
 | **Staging** | 整合測試、UAT 驗收 | Docker Compose (VPS) | PostgreSQL (staging)，匿名化生產資料副本 | LINE Bot: 獨立的 Staging Channel。Google AI: 開發帳號 |
 | **Production** | 正式運行環境 | Docker Compose (VPS/Cloud) | PostgreSQL (production)，每日備份 | LINE Bot: 正式 Channel。Google AI: 正式帳號 |
 
@@ -1331,7 +1332,7 @@ graph LR
 
 | 風險類別 | 風險描述 | 可能性 | 影響程度 | 緩解策略 |
 | :--- | :--- | :--- | :--- | :--- |
-| **AI 品質** | Gemini 3 Pro 對特定品牌/型號的電子鎖問題診斷不準確，低於 80% 目標 | 中 | 高 | 1. 建立 50 題標準測試集，持續追蹤準確率<br/>2. 持續豐富知識庫（案例 + 手冊），提升 L1 命中率<br/>3. Prompt Engineering 迭代優化<br/>4. SOP 自演化機制持續改善知識品質 |
+| **AI 品質** | Gemini 2.5 Pro 對特定品牌/型號的電子鎖問題診斷不準確，低於 80% 目標 | 中 | 高 | 1. 建立 50 題標準測試集，持續追蹤準確率<br/>2. 持續豐富知識庫（案例 + 手冊），提升 L1 命中率<br/>3. Prompt Engineering 迭代優化<br/>4. SOP 自演化機制持續改善知識品質 |
 | **LLM API 依賴** | Google AI API 故障或回應延遲過高，導致系統功能降級 | 低 | 高 | 1. LangChain 抽象層允許快速切換 Provider（如 OpenAI）<br/>2. L1（知識庫搜尋）不依賴 LLM API，可獨立運作<br/>3. 設定 timeout (30s) + retry (3 次 exponential backoff)<br/>4. 降級策略：LLM 不可用時回退至 L1 + L3 |
 | **LLM 成本** | 用戶量增長導致 Google AI API 費用超出預算 | 中 | 中 | 1. 使用較便宜的 text-embedding-004<br/>2. L1 命中率越高，L2 LLM 呼叫越少<br/>3. Redis 快取相同問題的回覆（TTL 24h）<br/>4. 監控 Token 使用量，設定每日/每月告警閾值 |
 | **Prompt Injection** | 惡意用戶注入指令導致 AI 產生不當回應 | 中 | 高 | 1. System Prompt 硬化（角色固定、範圍限制）<br/>2. 輸出過濾（敏感詞檢測、格式驗證）<br/>3. 輸入長度限制<br/>4. 定期紅隊測試 |
@@ -1535,7 +1536,7 @@ Smart-Lock_AI_Support_Service_Dispatch_SaaS_Platform/
 | `DATABASE_URL` | PostgreSQL 連線字串 | `postgresql+asyncpg://user:pass@postgres:5432/smartlock` | 是 |
 | `REDIS_URL` | Redis 連線字串 | `redis://redis:6379/0` | 是 |
 | `GOOGLE_API_KEY` | Google AI API 金鑰 | `AIza...` | 是 |
-| `GOOGLE_MODEL` | LLM 模型名稱 | `gemini-3-pro` | 是 |
+| `GOOGLE_MODEL` | LLM 模型名稱 | `gemini-2.5-pro` | 是 |
 | `GOOGLE_EMBEDDING_MODEL` | Embedding 模型名稱 | `text-embedding-004` | 是 |
 | `LINE_CHANNEL_SECRET` | LINE Channel Secret | `abc123...` | 是 |
 | `LINE_CHANNEL_ACCESS_TOKEN` | LINE Channel Access Token | `xyz789...` | 是 |

@@ -48,7 +48,7 @@
 | 1.1.0.2.1 | | ProblemCard Schema 定義（型號/位置/門扇/網路/症狀） | ProblemCard Schema 文件 | 乙方 | W1 |
 | 1.1.0.2.2 | | 案例知識庫資料結構設計 | 案例庫 ER Diagram | 乙方 | W1 |
 | 1.1.0.2.3 | | SOP 資料結構設計 | SOP Schema 文件 | 乙方 | W2 |
-| 1.1.0.2.4 | | 資料庫整體 Schema 設計（PostgreSQL/MySQL） | DB Schema 文件 | 乙方 | W2 |
+| 1.1.0.2.4 | | 資料庫整體 Schema 設計（PostgreSQL + pgvector） | DB Schema 文件 | 乙方 | W2 |
 | 1.1.0.3 | 系統架構設計 | | | | W2 |
 | 1.1.0.3.1 | | 三層解決引擎架構設計（案例庫 → RAG → 真人轉接） | 引擎架構圖 | 乙方 | W2 |
 | 1.1.0.3.2 | | LLM 整合方案選定（LangChain/LlamaIndex） | 技術選型報告 | 乙方 | W2 |
@@ -75,7 +75,7 @@
 | **1.1.1** | **AI 客服 MVP 開發** | | | | **W3–W7** |
 | 1.1.1.1 | LINE Bot 前端整合 | | | | W3–W4 |
 | 1.1.1.1.1 | | LINE Messaging API 串接 | Bot 基礎對話功能 | 乙方 | W3 |
-| 1.1.1.1.2 | | Webhook Server 建置（FastAPI/Flask） | Webhook endpoint | 乙方 | W3 |
+| 1.1.1.1.2 | | Webhook Server 建置（FastAPI） | Webhook endpoint | 乙方 | W3 |
 | 1.1.1.1.3 | | Rich Menu 圖文選單技術實作 | 選單功能上線 | 乙方（甲方提供設計） | W3 |
 | 1.1.1.1.4 | | 多輪對話狀態管理（Session Management） | 對話狀態機 | 乙方 | W4 |
 | 1.1.1.1.5 | | 圖片附件接收與儲存功能 | 圖片上傳模組 | 乙方 | W4 |
@@ -92,10 +92,10 @@
 | 1.1.1.3.5 | | 第三層：真人客服無縫轉接機制 | 轉接流程 + 通知模組 | 乙方 | W6–W7 |
 | 1.1.1.3.6 | | 三層決策鏈串接與 Fallback 邏輯 | 決策鏈整合測試 | 乙方 | W7 |
 | 1.1.1.4 | LLM 回答生成 | | | | W6–W7 |
-| 1.1.1.4.1 | | OpenAI GPT-4o API 串接 | LLM API 整合模組 | 乙方 | W6 |
+| 1.1.1.4.1 | | Google Gemini 2.5 Pro API 串接 | LLM API 整合模組 | 乙方 | W6 |
 | 1.1.1.4.2 | | System Prompt 設計（角色/語調/限制） | Prompt 設計文件 v1 | 乙方 | W6–W7 |
 | 1.1.1.4.3 | | 幻覺抑制策略實作（來源限定 + 引用標示） | Grounding 機制 | 乙方 | W7 |
-| 1.1.1.4.4 | | RAG 相似度閾值管控（≥ 0.75） | 閾值配置模組 | 乙方 | W7 |
+| 1.1.1.4.4 | | RAG 相似度閾值管控（≥ 0.85） | 閾值配置模組 | 乙方 | W7 |
 | 1.1.1.5 | 管理後台基礎框架 | | | | W7 |
 | 1.1.1.5.1 | | 後台登入與權限管理 | Auth 模組 | 乙方 | W7 |
 | 1.1.1.5.2 | | ProblemCard 列表查看介面 | 後台 ProblemCard 頁面 | 乙方 | W7 |

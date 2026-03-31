@@ -46,6 +46,8 @@
 | **包含 (In Scope)** | - Admin Panel 所有頁面的信息架構（V1.0 + V2.0）<br/>- Technician Web App 所有頁面的信息架構（V2.0）<br/>- 用戶旅程與導航設計<br/>- URL 結構與路由規範<br/>- 頁面間數據傳遞與狀態策略<br/>- 頁面級 KPIs 與驗收標準 |
 | **不包含 (Out of Scope)** | - LINE Bot 消費者端互動流程（透過 LINE Messaging API，無 Web UI）<br/>- 視覺設計細節（參考 UI/UX Spec）<br/>- 組件級別實現細節（參考 `docs/12_frontend_architecture_specification.md`）<br/>- 後端 API 實作（參考 `docs/06_api_design_specification.md`） |
 
+> **注意**：V1.0 Admin Panel 採用 FastAPI + Jinja2 + HTMX 伺服器端渲染架構。本文件中標記為 V1.0 的 Admin Panel 頁面，定義的是 V2.0 Next.js 版本的資訊架構，屆時將取代 V1.0 的 Jinja2+HTMX 實作。
+
 ### 1.3 角色與職責 (RACI)
 
 | 角色 | 職責 | 責任類型 |

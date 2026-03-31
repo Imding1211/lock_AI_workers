@@ -1,0 +1,40 @@
+# SmartLock-SaaS 後端依賴套件
+
+# Web 框架
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+gunicorn>=21.2.0
+python-multipart>=0.0.9
+
+# 資料庫
+sqlalchemy[asyncio]>=2.0.25
+asyncpg>=0.29.0
+alembic>=1.13.0
+pgvector>=0.2.4
+
+# 資料驗證
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+
+# AI / LLM
+langchain>=0.3.0
+langchain-google-genai>=2.0.0
+google-generativeai>=0.8.0
+
+# LINE Bot
+line-bot-sdk>=3.5.0
+
+# 快取
+redis>=5.0.0
+
+# 安全性
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+
+# 工具
+httpx>=0.27.0
+python-dotenv>=1.0.0
+
+# 測試
+pytest>=8.0.0
+pytest-asyncio>=0.23.0

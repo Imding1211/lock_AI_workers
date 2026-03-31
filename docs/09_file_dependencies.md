@@ -91,7 +91,7 @@
         3.  `core/` — 跨領域共用基礎，相對穩定
         4.  `infrastructure/` — 與外部技術耦合，變更頻率最高（最不穩定）
     *   **規則執行:** 依賴方向嚴格由不穩定層指向穩定層（Infrastructure --> Application --> Domain），確保核心業務規則不被外部技術變遷影響。
-    *   **具體範例:** 當 LLM 供應商從 OpenAI GPT-4o 遷移至 Google Gemini 3 Pro（已發生，參見 `docs/adrs/ADR-003`），只需修改 `infrastructure/external/google_genai_client.py` 和 `infrastructure/external/langchain_chains/`，Application Layer 和 Domain Layer 完全不受影響，因為它們依賴的是穩定的 `LLMService` Protocol 抽象。
+    *   **具體範例:** 當 LLM 供應商從 OpenAI GPT-4o 遷移至 Google Gemini 2.5 Pro（已發生，參見 `docs/adrs/ADR-003`），只需修改 `infrastructure/external/google_genai_client.py` 和 `infrastructure/external/langchain_chains/`，Application Layer 和 Domain Layer 完全不受影響，因為它們依賴的是穩定的 `LLMService` Protocol 抽象。
 
 ---
 
@@ -106,7 +106,7 @@ graph TD
     subgraph "外部系統 (External Systems)"
         direction LR
         LINE_API["LINE Messaging API"]
-        GOOGLE_AI["Google Gemini 3 Pro API"]
+        GOOGLE_AI["Google Gemini 2.5 Pro API"]
         PG[(PostgreSQL 16 + pgvector)]
         REDIS[(Redis 7+)]
     end
@@ -546,7 +546,7 @@ graph LR
 | 風險編號 | 外部服務 | 耦合模組 | 風險描述 | 緩解策略 |
 | :--- | :--- | :--- | :--- | :--- |
 | EC-001 | LINE Messaging API | `infrastructure/external/line_client.py` | LINE API 版本升級或規格變更可能影響訊息收發功能 | 透過 `ILineMessenger` Protocol 隔離；`line_client.py` 作為 Adapter 封裝所有 LINE SDK 調用 |
-| EC-002 | Google Gemini 3 Pro API | `infrastructure/external/google_genai_client.py` | LLM 模型更換（已發生過 OpenAI -> Gemini 遷移）或 API 變更 | 透過 `ILLMGateway` Protocol 隔離；使用 LangChain 抽象層進一步解耦 |
+| EC-002 | Google Gemini 2.5 Pro API | `infrastructure/external/google_genai_client.py` | LLM 模型更換（已發生過 OpenAI -> Gemini 遷移）或 API 變更 | 透過 `ILLMGateway` Protocol 隔離；使用 LangChain 抽象層進一步解耦 |
 | EC-003 | Google text-embedding-004 | `infrastructure/external/google_genai_client.py` | Embedding 模型升級可能改變向量維度（目前 768 維） | 透過 `IEmbeddingService` Protocol 隔離；維度定義於 `core/constants.py` 集中管理 |
 | EC-004 | LINE Webhook 1 秒限制 | `infrastructure/web/routers/webhook.py` | LINE Webhook 必須在 1 秒內回傳 HTTP 200，但 LLM 調用需 2-10 秒 | 使用 FastAPI `BackgroundTasks` 異步處理；Webhook Handler 立即回傳 200 |
 
@@ -580,7 +580,7 @@ graph LR
 | :--- | :--- | :--- | :--- |
 | `langchain` | `^0.3` | LLM 調用抽象、Chain 編排、Prompt 管理、RAG Pipeline | 中 — 版本迭代快，API 破壞性變更頻繁；已透過 Adapter Pattern 隔離 |
 | `langchain-google-genai` | `^2.0` | LangChain 的 Google Gemini 整合套件 | 中 — 依賴 LangChain 版本同步更新；封裝在 Infrastructure Layer |
-| `google-generativeai` | `^0.8` | Google AI SDK，Gemini 3 Pro API 客戶端 | 中 — Google 官方 SDK，但仍在快速演進中 |
+| `google-generativeai` | `^0.8` | Google AI SDK，Gemini 2.5 Pro API 客戶端 | 中 — Google 官方 SDK，但仍在快速演進中 |
 
 #### 7.1.3 資料庫與快取依賴
 
